@@ -79,7 +79,7 @@ BookHub is deployed using managed cloud services in production.
 **Authentication & Account**
 
 - 🔐 Registration, login, logout, and JWT access/refresh-token sessions
-- 📧 Email verification, password reset, and email changes via OTP (Brevo Email API)
+- 📧 Email verification, password reset, and email changes via OTP (Nodemailer)
 - 👤 Profile, account details, profile picture, and account deletion management
 - 🔄 Automatic access-token refresh
 - 🛡️ Protected and public routes
