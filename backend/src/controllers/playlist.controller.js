@@ -27,10 +27,6 @@ const isAuthorizedViewer = async (playlistId, userId) => {
 const createPlaylist = asyncHandler(async (req, res) => {
     const { name, isPrivate, shortNotes } = req.body;
 
-    if (!name || name.trim() === "") {
-        throw new apiError(400, "Name is required");
-    }
-
     const exists = await Playlist.findOne({
         owner: req.user._id,
         name: name.trim()
@@ -350,11 +346,6 @@ const editPlaylist = asyncHandler(async (req, res) => {
 const editPlaylistItemOrder = asyncHandler(async (req, res) => {
     const { playlistId } = req.params;
     const { itemsOrder } = req.body;
-
-    // Added the requested Array validation here
-    if (!Array.isArray(itemsOrder)) {
-        throw new apiError(400, "itemsOrder must be an array");
-    }
 
     const playlist = await Playlist.findById(playlistId);
     if (!playlist) {

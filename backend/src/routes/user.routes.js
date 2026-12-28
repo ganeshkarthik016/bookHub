@@ -18,6 +18,8 @@ import {
     , verifyEmailOtp
 } from "../controllers/user.controller.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
+import { validate } from "../middlewares/validate.middleware.js";
+import { schemas } from "../validators/index.js";
 import {
     loginLimiter,
     registerLimiter,
@@ -37,19 +39,20 @@ router.route("/register").post(
             maxCount: 1,
         },
     ]),
+    validate(schemas.register),
     registerUser
 );
 
-router.route("/login").post(loginLimiter, loginUser);
+router.route("/login").post(loginLimiter, validate(schemas.login), loginUser);
 //secure  route
 router.route("/logout").post(verifyJWT, logoutUser);//bug found;
 router.route("/refresh-token").post(refreshAccessToken);
 //patch
-router.route("/change-password").patch(verifyJWT, changePassword);
-router.route("/forgot-password-otp").post(otpLimiter, forgetPasswordGenerateOtp);
-router.route("/verify-reset-password-otp").post(verifyResetPasswordOtp);
-router.route("/update-account-details").patch(verifyJWT, updateAccountDetails);
-router.route("/change-gmail").patch(verifyJWT, changeGmail);
+router.route("/change-password").patch(verifyJWT, validate(schemas.changePassword), changePassword);
+router.route("/forgot-password-otp").post(otpLimiter, validate(schemas.forgotPassword), forgetPasswordGenerateOtp);
+router.route("/verify-reset-password-otp").post(validate(schemas.resetPassword), verifyResetPasswordOtp);
+router.route("/update-account-details").patch(verifyJWT, validate(schemas.updateAccount), updateAccountDetails);
+router.route("/change-gmail").patch(verifyJWT, validate(schemas.changeEmail), changeGmail);
 router.route("/update-profile-pic").patch(
     verifyJWT,
     uploadLimiter,
@@ -57,14 +60,14 @@ router.route("/update-profile-pic").patch(
     updateProfilePic);
 // to verify
 router.route("/send-verification-otp").post(verifyJWT, otpLimiter, createAndSendEmailVerificationOtp);
-router.route("/verify-email-otp").post(verifyJWT, verifyEmailOtp);
+router.route("/verify-email-otp").post(verifyJWT, validate(schemas.verifyEmail), verifyEmailOtp);
 //get
 router.route("/get-current-user").get(verifyJWT, getCurrentUser);
 router.route("/profile/:userName").get(verifyJWT, getUserProfile);
 router.route("/search").get(verifyJWT, searchUsers);
 
 //delete
-router.route("/delete-account").delete(verifyJWT, deleteUser);//same bug
+router.route("/delete-account").delete(verifyJWT, validate(schemas.deleteAccount), deleteUser);//same bug
 
 //all bugs debuged..
 //working good;

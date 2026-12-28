@@ -23,13 +23,6 @@ import bcrypt from "bcrypt";
 
 const registerUser = asyncHandler(async (req, res) => {
     const { userFullName, email, userName, password, bio } = req.body;
-    if (
-        [userFullName, email, userName, password].some(
-            (field) => !field || field.trim() === ""
-        )
-    ) {
-        throw new apiError(400, "All required fields are required");
-    }
     // Check if email already exists
     let existedUser = await User.findOne({
         email: email.trim().toLowerCase(),
@@ -45,10 +38,6 @@ const registerUser = asyncHandler(async (req, res) => {
 
     if (existedUser) {
         throw new apiError(409, "Username already exists");
-    }
-    const len = password.length;
-    if (len < 8 || len > 64) {
-        throw new apiError(400, "Password must be between 8 and 64 characters");
     }
 
     let profilePic;
@@ -103,14 +92,6 @@ const registerUser = asyncHandler(async (req, res) => {
 
 const loginUser = asyncHandler(async (req, res) => {
     const { identifier, password } = req.body;
-
-if (!identifier) {
-    throw new apiError(400, "Username or email is required");
-}
-
-if (!password) {
-    throw new apiError(400, "Password is required");
-}
 
 const normalizedIdentifier = identifier.trim().toLowerCase();
 
@@ -224,22 +205,7 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
 //update controllers
 
 const changePassword = asyncHandler(async (req, res) => {
-    const { oldPassword, newPassword, confirmPassword } = req.body;
-    if (!oldPassword || !newPassword || !confirmPassword) {
-        throw new apiError(400, "All fields are required")
-    }
-    if (newPassword !== confirmPassword) {
-        throw new apiError(400, "Passwords do not match")
-    }
-    if (newPassword.length < 8 || newPassword.length > 64) {
-        throw new apiError(400, "Password must be between 8 and 64 characters");
-    }
-    if (oldPassword === newPassword) {
-        throw new apiError(
-            400,
-            "New password must be different"
-        );
-    }
+    const { oldPassword, newPassword } = req.body;
     const user = await User.findById(req.user?._id);
     if (!user) {
         throw new apiError(404, "User not found")
@@ -275,9 +241,6 @@ const changePassword = asyncHandler(async (req, res) => {
 
 const updateAccountDetails = asyncHandler(async (req, res) => {
     const { userFullName, bio } = req.body;
-    if (!userFullName && !bio) {
-        throw new apiError(400, "Atleast one fields is required")
-    }
     const user = await User.findById(req.user?._id);
     if (!user) {
         throw new apiError(404, "User not found")
@@ -361,9 +324,6 @@ const changeGmail = asyncHandler(async (req, res) => {
     const { email } = req.body;
     const userId = req.user._id;
     const normalizedEmail = email?.trim().toLowerCase();
-    if (!normalizedEmail) {
-        throw new apiError(400, "Email is required");
-    }
     const user = await User.findById(userId);
     if (!user) {
         throw new apiError(404, "User not found");
@@ -393,12 +353,6 @@ const changeGmail = asyncHandler(async (req, res) => {
 
 const forgetPasswordGenerateOtp = asyncHandler(async (req, res) => {
     const { userName, email } = req.body;
-    if (
-        (!userName || userName.trim() === "") &&
-        (!email || email.trim() === "")
-    ) {
-        throw new apiError(400, "Username or email is required");
-    }
     const user = await User.findOne({
         $or: [
             { userName: userName?.trim().toLowerCase() },
@@ -439,20 +393,7 @@ const forgetPasswordGenerateOtp = asyncHandler(async (req, res) => {
 });
 
 const verifyResetPasswordOtp = asyncHandler(async (req, res) => {
-    const { otp, newPassword, confirmPassword, email } = req.body;
-
-    if (!email || email?.trim() === "") {
-        throw new apiError(400, "Email is required");
-    }
-    if (!newPassword || !confirmPassword || !otp) {
-        throw new apiError(400, "OTP, New password, and confirm password are required");
-    }
-    if (newPassword !== confirmPassword) {
-        throw new apiError(400, "Passwords do not match");
-    }
-    if (newPassword.length < 8 || newPassword.length > 64) {
-        throw new apiError(400, "Password must be between 8 and 64 characters");
-    }
+    const { otp, newPassword, email } = req.body;
 
     const user = await User.findOne({ email: email.trim().toLowerCase() });
     if (!user) {
@@ -579,9 +520,6 @@ const searchUsers = asyncHandler(async (req, res) => {
 
 const deleteUser = asyncHandler(async (req, res) => {
     const password = req.body.password;
-    if (!password) {
-        throw new apiError(400, "Password is required");
-    }
 
     const user = await User.findById(req.user._id);
     if (!user) {
@@ -717,9 +655,6 @@ const createAndSendEmailVerificationOtp = asyncHandler(async (req, res) => {
 
 const verifyEmailOtp = asyncHandler(async (req, res) => {
     const { otp } = req.body;
-    if (!otp) {
-        throw new apiError(400, "OTP is required");
-    }
 
     const user = await User.findById(req.user._id);
     if (!user) {

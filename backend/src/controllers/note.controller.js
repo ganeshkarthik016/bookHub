@@ -16,10 +16,6 @@ const uploadNotes = asyncHandler(async (req, res) => {
 
     const { title, description, tags, isPrivate } = req.body;
 
-    if (!title?.trim()) {
-        throw new apiError(400, "Title is required");
-    }
-
     const pdfPath = req.files?.pdf?.[0]?.path;
     const coverImagePath = req.files?.coverImage?.[0]?.path;
 

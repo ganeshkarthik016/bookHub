@@ -13,10 +13,6 @@ const addComment = asyncHandler(async (req, res) => {
     const { noteId } = req.params;
     const { text } = req.body;
 
-    if (!text || text.trim() === "") {
-        throw new apiError(400, "Comment cannot be empty");
-    }
-
     const note = await Note.findById(noteId);
 
     if (!note) {
@@ -246,9 +242,6 @@ const editMyComment = asyncHandler(async (req, res) => {
     const comment = await Comment.findById(commentId);
     if (!comment) {
         throw new apiError(404, "Comment not found");
-    }
-    if (!text || text.trim() === "") {
-        throw new apiError(400, "Comment cannot be empty");
     }
     if (comment.user.toString() !== userId.toString()) {
         throw new apiError(403, "You are not authorized to edit this comment")
