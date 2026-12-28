@@ -13,7 +13,6 @@ const ownerOnlyBlog = async (blogId, userId) => {
 
 const createBlog = asyncHandler(async (req, res) => {
     const { title, description = "", content } = req.body;
-    if (!title?.trim() || !content?.trim()) throw new apiError(400, "Title and content are required");
     const blog = await Blog.create({ owner: req.user._id, title: title.trim(), description: description.trim(), content });
     await queueBlogPdf(blog._id, blog.contentVersion);
     return res.status(201).json(new apiResponse(201, blog, "Written note saved and queued for PDF generation"));
@@ -25,7 +24,6 @@ const updateBlog = asyncHandler(async (req, res) => {
     if (title !== undefined) blog.title = title.trim();
     if (description !== undefined) blog.description = description.trim();
     if (content !== undefined) {
-        if (!content.trim()) throw new apiError(400, "Content is required");
         blog.content = content;
         blog.contentVersion += 1;
         blog.pdfStatus = "PENDING";

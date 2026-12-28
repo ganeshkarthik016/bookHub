@@ -35,10 +35,11 @@
     "nodemailer": "^9.0.3",
     "pdfkit": "^0.20.1",
     "redis": "^6.1.0",
-    "socket.io": "^4.8.3"
+    "socket.io": "^4.8.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14",
+    "nodemon": "^3.1.11",
     "prettier": "^3.9.5"
   }
 }

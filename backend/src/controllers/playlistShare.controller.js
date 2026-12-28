@@ -29,16 +29,6 @@ const shareToUser = asyncHandler(async (req, res) => {
     const { playlistId } = req.params;
     const { userName, role } = req.body;
 
-    if (!userName || userName.trim() === "") {
-        throw new apiError(400, "userName is required")
-    }
-    if (!role) {
-        throw new apiError(400, "role is required")
-    }
-    const finalRole = role ? role.toUpperCase() : "VIEWER";
-    if (!["EDITOR", "VIEWER"].includes(finalRole)) {
-        throw new apiError(400, "Invalid role. Must be EDITOR or VIEWER");
-    }
     const playlist = await Playlist.findById(playlistId);
     if (!playlist) {
         throw new apiError(404, "Playlist not found");
@@ -69,7 +59,7 @@ const shareToUser = asyncHandler(async (req, res) => {
     const member = await PlaylistMember.create({
         user: targetUser._id,
         playlist: playlistId,
-        role: finalRole
+        role
     });
 
     await member.populate(
@@ -82,7 +72,7 @@ const shareToUser = asyncHandler(async (req, res) => {
         receiverId: targetUser._id,
         type: "PLAYLIST_SHARED",
         title: "Playlist Shared",
-        message: `You were added as a ${finalRole} to a playlist`,
+        message: `You were added as a ${role} to a playlist`,
         referenceId: playlistId
     });
 
@@ -172,11 +162,7 @@ const updateMemberRole = asyncHandler(async (req, res) => {
     const { playlistId, userId } = req.params;
     const { role } = req.body;
 
-    const finalRole = role ? role.toUpperCase() : "VIEWER";
-
-    if (!["EDITOR", "VIEWER"].includes(finalRole)) {
-        throw new apiError(400, "Invalid role. Must be EDITOR or VIEWER");
-    }
+    const finalRole = role || "VIEWER";
 
     const playlist = await Playlist.findById(playlistId);
 

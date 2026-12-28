@@ -1,5 +1,7 @@
 import { Router } from "express";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
+import { validate } from "../middlewares/validate.middleware.js";
+import { schemas } from "../validators/index.js";
 import { interactionLimiter } from "../middlewares/rateLimit.middleware.js";
 import {
     shareToUser,
@@ -16,7 +18,7 @@ const router = Router();
 // Apply auth middleware to all routes in this file
 router.use(verifyJWT);
 
-router.route("/:playlistId/share").post(interactionLimiter, shareToUser);
+router.route("/:playlistId/share").post(interactionLimiter, validate(schemas.sharePlaylist), shareToUser);
 
 // Routes for fetching a user's shared playlists
 router.route("/editor").get(getMyEditorPlaylists);
@@ -27,7 +29,7 @@ router.route("/:playlistId/members")
     .get(getMembers);
 
 router.route("/:playlistId/members/:userId")
-    .patch(interactionLimiter, updateMemberRole)
+    .patch(interactionLimiter, validate(schemas.updateMemberRole), updateMemberRole)
     .delete(interactionLimiter, removeMember);
 
 

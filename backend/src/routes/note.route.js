@@ -11,6 +11,8 @@ import {
     downloadNote,
 } from "../controllers/note.controller.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
+import { validate } from "../middlewares/validate.middleware.js";
+import { schemas } from "../validators/index.js";
 import { uploadLimiter } from "../middlewares/rateLimit.middleware.js";
 import { uploadNoteFiles } from "../middlewares/multer.middleware.js";
 
@@ -29,6 +31,7 @@ router.route("/upload-notes").post(
             maxCount: 1,
         },
     ]),
+    validate(schemas.uploadNote),
     uploadNotes
 );//bug found
 //debuuged
@@ -36,6 +39,7 @@ router.route("/upload-notes").post(
 router.route("/update-note-details/:noteId").patch(
     verifyJWT,
     uploadLimiter,
+    validate(schemas.updateNoteDetails),
     updateNoteDetails
 );
 
