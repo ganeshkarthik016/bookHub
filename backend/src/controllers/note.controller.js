@@ -9,7 +9,7 @@ import { apiError } from "../utils/apiError.js";
 import { apiResponse } from "../utils/apiResponse.js";
 import {
     uploadOnCloudinary,
-    cloudinary
+    deleteFromCloudinary
 } from "../utils/cloudinary.js";
 import { User } from "../models/user.model.js";
 import { queueNoteText } from "../queues/noteText.queue.js";
@@ -186,7 +186,7 @@ const updateNote = asyncHandler(async (req, res) => {
     if (uploadedCover) {
         if (uploadedCover && note.coverImage?.publicId && note.coverImage.publicId.length > 0) {
             try {
-                await cloudinary.uploader.destroy(note.coverImage.publicId);
+                await deleteFromCloudinary(note.coverImage.publicId);
             } catch (error) {
                  console.error("Failed to delete old cover image from Cloudinary:", error);
             }
@@ -199,7 +199,7 @@ const updateNote = asyncHandler(async (req, res) => {
     if (uploadedPdf) {
         if (uploadedPdf && note.pdf.publicId) {
 try {
-        await cloudinary.uploader.destroy(note.pdf.publicId);
+        await deleteFromCloudinary(note.pdf.publicId);
     } catch (error) {
         console.error("Failed to delete old PDF from Cloudinary:", error);
     }
@@ -490,7 +490,7 @@ const deleteNote = asyncHandler(async (req, res) => {
     // Scrub the PDF from Cloudinary
     if (note.pdf?.publicId) {
         try {
-            await cloudinary.uploader.destroy(note.pdf.publicId);
+            await deleteFromCloudinary(note.pdf.publicId);
         } catch (error) {
             throw new apiError(500, "Failed to delete old pdf");
         }
@@ -499,7 +499,7 @@ const deleteNote = asyncHandler(async (req, res) => {
     // Scrub the Cover Image from Cloudinary
     if (note.coverImage?.publicId) {
         try {
-            await cloudinary.uploader.destroy(note.coverImage.publicId);
+            await deleteFromCloudinary(note.coverImage.publicId);
         } catch {
             throw new apiError(500, "Failed to delete old cover image");
         }

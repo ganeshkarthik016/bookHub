@@ -3,6 +3,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { apiError } from "../utils/apiError.js";
 import { apiResponse } from "../utils/apiResponse.js";
 import { queueBlogPdf } from "../queues/blogPdf.queue.js";
+import { deleteFromCloudinary } from "../utils/cloudinary.js";
 
 const ownerOnlyBlog = async (blogId, userId) => {
     const blog = await Blog.findById(blogId);
@@ -48,6 +49,11 @@ const getBlog = asyncHandler(async (req, res) => {
 
 const deleteBlog = asyncHandler(async (req, res) => {
     const blog = await ownerOnlyBlog(req.params.blogId, req.user._id);
+    try {
+        await deleteFromCloudinary(blog.pdf?.publicId);
+    } catch {
+        throw new apiError(500, "Failed to delete old pdf");
+    }
     await blog.deleteOne();
     return res.status(200).json(new apiResponse(200, {}, "Written note deleted"));
 });
