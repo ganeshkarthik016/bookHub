@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 import { validate } from "../middlewares/validate.middleware.js";
-import { sharePlaylistSchema, updateMemberRoleSchema } from "../validators/playlistShare.validator.js";
+import { sharePlaylistSchema, updateMemberRoleSchema } from "../validators/index.js";
 import { interactionLimiter } from "../middlewares/rateLimit.middleware.js";
 import {
     shareToUser,

@@ -12,7 +12,7 @@ import {
 } from "../controllers/note.controller.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 import { validate } from "../middlewares/validate.middleware.js";
-import { uploadNoteSchema, updateNoteDetailsSchema } from "../validators/note.validator.js";
+import { uploadNoteSchema, updateNoteDetailsSchema } from "../validators/index.js";
 import { uploadLimiter } from "../middlewares/rateLimit.middleware.js";
 import { uploadNoteFiles } from "../middlewares/multer.middleware.js";
 

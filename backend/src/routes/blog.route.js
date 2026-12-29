@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 import { validate } from "../middlewares/validate.middleware.js";
-import { createBlogSchema, updateBlogSchema } from "../validators/blog.validator.js";
+import { createBlogSchema, updateBlogSchema } from "../validators/index.js";
 import { interactionLimiter } from "../middlewares/rateLimit.middleware.js";
 import { createBlog, updateBlog, getMyBlogs, getBlog, deleteBlog } from "../controllers/blog.controller.js";
 

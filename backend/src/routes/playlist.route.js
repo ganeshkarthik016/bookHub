@@ -5,7 +5,7 @@ import {
     createPlaylistSchema,
     editPlaylistSchema,
     playlistOrderSchema,
-} from "../validators/playlist.validator.js";
+} from "../validators/index.js";
 import { interactionLimiter } from "../middlewares/rateLimit.middleware.js";
 import {
     createPlaylist,

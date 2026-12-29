@@ -29,7 +29,7 @@ import {
     changeEmailSchema,
     verifyEmailSchema,
     deleteAccountSchema,
-} from "../validators/user.validator.js";
+} from "../validators/index.js";
 import {
     loginLimiter,
     registerLimiter,

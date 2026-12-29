@@ -1,8 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { registerSchema, loginSchema, changePasswordSchema } from "../../src/validators/user.validator.js";
-import { uploadNoteSchema } from "../../src/validators/note.validator.js";
-import { sharePlaylistSchema } from "../../src/validators/playlistShare.validator.js";
+import {
+    registerSchema,
+    loginSchema,
+    changePasswordSchema,
+    uploadNoteSchema,
+    sharePlaylistSchema,
+} from "../../src/validators/index.js";
 
 const user = {
     userFullName: "Test User",
