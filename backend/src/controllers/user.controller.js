@@ -4,6 +4,7 @@ import { User } from "../models/user.model.js";
 import { Follow } from "../models/follow.model.js";
 import { Note } from "../models/note.model.js";
 import { NotePage } from "../models/notePage.model.js";
+import { Blog } from "../models/blog.model.js";
 import { Playlist } from "../models/playlist.model.js";
 import { Comment } from "../models/comment.model.js";
 import { Like } from "../models/like.model.js";
@@ -16,7 +17,7 @@ import { REFRESH_TOKEN_SECRET } from "../constants.js";
 import { DEFAULT_PROFILE_PIC } from "../constants.js";
 import {
     uploadOnCloudinary,
-    cloudinary,
+    deleteFromCloudinary,
 } from "../utils/cloudinary.js";
 import mongoose from "mongoose";
 import { redisClient } from "../utils/redis.js";
@@ -294,7 +295,7 @@ const updateProfilePic = asyncHandler(async (req, res) => {
         user.profilePic.url !== DEFAULT_PROFILE_PIC
     ) {
         try {
-            await cloudinary.uploader.destroy(
+            await deleteFromCloudinary(
                 user.profilePic.publicId
             );
         } catch {
@@ -538,7 +539,7 @@ const deleteUser = asyncHandler(async (req, res) => {
         user.profilePic.url !== DEFAULT_PROFILE_PIC
     ) {
         try {
-            await cloudinary.uploader.destroy(user.profilePic.publicId);
+            await deleteFromCloudinary(user.profilePic.publicId);
         } catch {
             throw new apiError(500, "Failed to delete old profile pic");
         }
@@ -557,13 +558,22 @@ const deleteUser = asyncHandler(async (req, res) => {
     for (const note of userNotes) {
         try {
             if (note.pdf?.publicId) {
-                await cloudinary.uploader.destroy(note.pdf.publicId);
+                await deleteFromCloudinary(note.pdf.publicId);
             }
             if (note.coverImage?.publicId) {
-                await cloudinary.uploader.destroy(note.coverImage.publicId);
+                await deleteFromCloudinary(note.coverImage.publicId);
             }
         } catch (error) {
             console.error("Failed to delete note files from Cloudinary:", error);
+        }
+    }
+
+    const userBlogs = await Blog.find({ owner: userId });
+    for (const blog of userBlogs) {
+        try {
+            await deleteFromCloudinary(blog.pdf?.publicId);
+        } catch (error) {
+            console.error("Failed to delete written note PDF from Cloudinary:", error);
         }
     }
 
@@ -588,6 +598,7 @@ const deleteUser = asyncHandler(async (req, res) => {
 
         // Finally, delete the actual Notes and Playlists themselves
         Note.deleteMany({ owner: userId }),
+        Blog.deleteMany({ owner: userId }),
         Playlist.deleteMany({ owner: userId }),
     ]);
 

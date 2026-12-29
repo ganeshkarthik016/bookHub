@@ -45,4 +45,18 @@ const uploadOnCloudinary = async (
     }
 };
 
-export { uploadOnCloudinary };
+const deleteFromCloudinary = async (publicId) => {
+    if (!publicId) return;
+
+    const { result } = await cloudinary.uploader.destroy(publicId, {
+        resource_type: "raw",
+        invalidate: true,
+    });
+
+    // files uploaded before we switched to raw are stored as images
+    if (result === "not found") {
+        await cloudinary.uploader.destroy(publicId, { invalidate: true });
+    }
+};
+
+export { uploadOnCloudinary, deleteFromCloudinary };
