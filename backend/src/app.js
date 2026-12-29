@@ -1,12 +1,13 @@
 import express from 'express'
 import cookieParser from "cookie-parser"
-import { CORS_ORIGIN } from './constants.js';
+import { ACCESS_TOKEN_SECRET, CORS_ORIGIN } from './constants.js';
 import cors from "cors"
 import http from "http";
 import helmet from "helmet";
 import compression from "compression";
 import morgan from "morgan";
 import { Server } from "socket.io";
+import jwt from "jsonwebtoken";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -33,17 +34,26 @@ app.use(express.urlencoded({ extended: true, limit: "16kb" }))
 app.use(express.static("public"))
 app.use(cookieParser())
 
+io.engine.use(cookieParser());
+
+io.use((socket, next) => {
+    const { origin } = socket.handshake.headers;
+    if (origin && origin !== CORS_ORIGIN) return next(new Error("Unauthorized"));
+
+    try {
+        const token = socket.request.cookies?.accessToken;
+        const verified = jwt.verify(token, ACCESS_TOKEN_SECRET);
+        socket.userId = verified._id.toString();
+        next();
+    } catch {
+        next(new Error("Unauthorized"));
+    }
+});
+
 io.on("connection", (socket) => {
     console.log(`User connected: ${socket.id}`);
 
-    socket.on("register", (userId) => {
-        if (!userId) {
-            console.log(`Socket ${socket.id} attempted to register without a userId`);
-            return; 
-        }
-        socket.join(userId.toString());
-        console.log(`Socket ${socket.id} joined room ${userId}`);
-    });
+    socket.join(socket.userId);
 
     socket.on("disconnect", () => {
         console.log(`User disconnected: ${socket.id}`);
