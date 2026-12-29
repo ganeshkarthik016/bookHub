@@ -26,6 +26,17 @@ const noteSchema = new mongoose.Schema(
             },
         },
 
+        textStatus: {
+            type: String,
+            enum: ["PENDING", "READY", "EMPTY", "FAILED"],
+            default: "PENDING",
+        },
+
+        totalPages: {
+            type: Number,
+            default: 0,
+        },
+
         coverImage: {
             url: {
                 type: String,

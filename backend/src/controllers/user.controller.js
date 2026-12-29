@@ -3,6 +3,7 @@ import { apiError } from "../utils/apiError.js";
 import { User } from "../models/user.model.js";
 import { Follow } from "../models/follow.model.js";
 import { Note } from "../models/note.model.js";
+import { NotePage } from "../models/notePage.model.js";
 import { Playlist } from "../models/playlist.model.js";
 import { Comment } from "../models/comment.model.js";
 import { Like } from "../models/like.model.js";
@@ -579,6 +580,7 @@ const deleteUser = asyncHandler(async (req, res) => {
         Comment.deleteMany({ note: { $in: noteIds } }),
         Like.deleteMany({ note: { $in: noteIds } }),
         PlaylistItem.deleteMany({ note: { $in: noteIds } }),
+        NotePage.deleteMany({ note: { $in: noteIds } }),
 
         // Clean up everything attached to the Playlists this user is deleting
         PlaylistItem.deleteMany({ playlist: { $in: playlistIds } }),
