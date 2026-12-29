@@ -1,7 +1,11 @@
 import { Router } from "express";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 import { validate } from "../middlewares/validate.middleware.js";
-import { schemas } from "../validators/index.js";
+import {
+    createPlaylistSchema,
+    editPlaylistSchema,
+    playlistOrderSchema,
+} from "../validators/playlist.validator.js";
 import { interactionLimiter } from "../middlewares/rateLimit.middleware.js";
 import {
     createPlaylist,
@@ -23,7 +27,7 @@ const router = Router();
 router.route("/create").post(
     interactionLimiter,
     verifyJWT,
-    validate(schemas.createPlaylist),
+    validate(createPlaylistSchema),
     createPlaylist
 );
 
@@ -36,14 +40,14 @@ router.route("/add-to-playlist/:playlistId").post(
 router.route("/edit-playlist/:playlistId").patch(
     interactionLimiter,
     verifyJWT,
-    validate(schemas.editPlaylist),
+    validate(editPlaylistSchema),
     editPlaylist
 );
 
 router.route("/edit-playlist-item-order/:playlistId").patch(
     interactionLimiter,
     verifyJWT,
-    validate(schemas.playlistOrder),
+    validate(playlistOrderSchema),
     editPlaylistItemOrder
 );
 //get

@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 import { validate } from "../middlewares/validate.middleware.js";
-import { schemas } from "../validators/index.js";
+import { commentSchema } from "../validators/comment.validator.js";
 import { interactionLimiter } from "../middlewares/rateLimit.middleware.js";
 import {
     addComment,
@@ -16,7 +16,7 @@ const router = Router();
 router.route("/add-comment/:noteId").post(
     interactionLimiter,
     verifyJWT,
-    validate(schemas.comment),
+    validate(commentSchema),
     addComment
 );
 
@@ -28,7 +28,7 @@ router.route("/get-comments/:noteId").get(
 router.route("/edit-comment/:commentId").patch(
     interactionLimiter,
     verifyJWT,
-    validate(schemas.comment),
+    validate(commentSchema),
     editMyComment
 );
 
