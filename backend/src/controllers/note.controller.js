@@ -1,5 +1,6 @@
 import { Note } from "../models/note.model.js";
 import { Like } from "../models/like.model.js";
+import { NotePage } from "../models/notePage.model.js";
 import { Comment } from "../models/comment.model.js";
 import { PlaylistItem } from "../models/playlistItem.model.js";
 import { Notification } from "../models/notifications.model.js";
@@ -11,6 +12,7 @@ import {
     cloudinary
 } from "../utils/cloudinary.js";
 import { User } from "../models/user.model.js";
+import { queueNoteText } from "../queues/noteText.queue.js";
 
 const uploadNotes = asyncHandler(async (req, res) => {
 
@@ -80,6 +82,8 @@ const uploadNotes = asyncHandler(async (req, res) => {
 
         isPrivate: isPrivate === "true",
     });
+
+    queueNoteText(note);
 
     return res.status(201).json(
         new apiResponse(
@@ -202,8 +206,12 @@ try {
         }
         note.pdf.url = uploadedPdf.secure_url;
         note.pdf.publicId = uploadedPdf.public_id;
+        note.textStatus = "PENDING";
+        note.totalPages = 0;
+        await NotePage.deleteMany({ note: noteId });
     }
     await note.save({ validateBeforeSave: false });
+    if (uploadedPdf) queueNoteText(note);
     const newNote = await Note.findById(noteId);
     if (!newNote) {
         throw new apiError(404, "Note not found")
@@ -501,7 +509,8 @@ const deleteNote = asyncHandler(async (req, res) => {
     await Promise.all([
         Comment.deleteMany({ note: noteId }),
         Like.deleteMany({ note: noteId }),
-        PlaylistItem.deleteMany({ note: noteId })
+        PlaylistItem.deleteMany({ note: noteId }),
+        NotePage.deleteMany({ note: noteId })
     ]);
 
     // Finally, delete the actual Note document
