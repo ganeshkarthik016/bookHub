@@ -1,7 +1,6 @@
 import { z } from "zod";
-import { text, optionalText, isPrivate } from "./common.js";
+import { text, optionalText, isPrivate, objectId } from "./common.js";
 
-const objectId = z.string("Id is required").regex(/^[a-f\d]{24}$/i, "Invalid id");
 const playlistName = text("Name").max(50, "Name can be at most 50 characters");
 
 const createPlaylistSchema = z.object({

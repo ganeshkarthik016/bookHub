@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { Playlist } from "../../models/playlist.model.js";
+import { getPlaylistNotes } from "../../services/playlist.service.js";
+import { objectId } from "../../validators/common.js";
 import { reply } from "../reply.js";
 
 const registerPlaylistTools = (server, user) => {
@@ -19,6 +21,18 @@ const registerPlaylistTools = (server, user) => {
 
             return reply({ playlists });
         }
+    );
+
+    server.registerTool(
+        "get_playlist_notes",
+        {
+            title: "Get playlist notes",
+            description:
+                "List the notes in a playlist, in order. Get the playlistId from list_my_playlists, then open notes with read_note.",
+            inputSchema: z.object({ playlistId: objectId }),
+            annotations: { readOnlyHint: true },
+        },
+        async ({ playlistId }) => reply(await getPlaylistNotes(user._id, playlistId))
     );
 };
 
