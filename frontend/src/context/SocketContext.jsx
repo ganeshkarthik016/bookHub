@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { io } from "socket.io-client";
 import conf from "../conf/conf";
+import api from "../services/api";
 
 const SocketContext = createContext();
 
@@ -15,17 +16,31 @@ export const SocketProvider = ({ children }) => {
     useEffect(() => {
         if (currentUser) {
             const socketInstance = io(conf.socketIOURL, {
-                query: {
-                    userId: currentUser._id,
-                },
+                withCredentials: true,
+            });
+            let hasRetried = false;
+            let isClosed = false;
+
+            socketInstance.on("connect", () => {
+                hasRetried = false;
+            });
+
+            socketInstance.on("connect_error", async (error) => {
+                if (error.message !== "Unauthorized" || hasRetried) return;
+                hasRetried = true;
+                try {
+                    await api.get("/users/get-current-user");
+                    if (!isClosed) socketInstance.connect();
+                } catch {
+                    console.error("Live notifications disconnected");
+                }
             });
 
             // eslint-disable-next-line react-hooks/set-state-in-effect
             setSocket(socketInstance);
 
-            socketInstance.emit("register", currentUser._id);
-
             return () => {
+                isClosed = true;
                 socketInstance.disconnect();
             };
         } else {
