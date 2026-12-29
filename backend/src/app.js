@@ -96,6 +96,10 @@ app.use("/api/v1/notifications", notificationRouter);
 import blogRouter from './routes/blog.route.js';
 app.use("/api/v1/blogs", blogRouter);
 
+import mcpRouter from './routes/mcp.route.js';
+
+app.use("/mcp", mcpRouter);
+
 app.get("/health", (req, res) => {
     res.json({
         status: "ok"
