@@ -39,38 +39,17 @@ BookHub is deployed using managed cloud services in production.
 
 ### Deployment Architecture
 
-```text
-                    ┌────────────────────────┐
-                    │   React Frontend       │
-                    │        Vercel          │
-                    └───────────┬────────────┘
-                                │
-                              HTTPS
-                                │
-                                ▼
-                    ┌────────────────────────┐
-                    │   Express Backend      │
-                    │        Render          │
-                    └───────┬────────┬───────┘
-                            │        │
-                  ┌─────────┘        └──────────┐
-                  ▼                             ▼
-        ┌──────────────────┐          ┌──────────────────┐
-        │  MongoDB Atlas   │          │   Render Redis   │
-        │    Database      │          │ Cache + BullMQ   │
-        └──────────────────┘          └────────┬─────────┘
-                                                │
-                                                ▼
-                                       ┌──────────────────┐
-                                       │   BullMQ Worker  │
-                                       │ Background Jobs  │
-                                       └────────┬─────────┘
-                                                │
-                                                ▼
-                                       ┌──────────────────┐
-                                       │    Cloudinary    │
-                                       │ Files + PDFs     │
-                                       └──────────────────┘
+```mermaid
+flowchart LR
+    U[Browser] --> F[React app<br/>Vercel]
+    F -->|REST and Socket.IO| B[Express API<br/>Render]
+    AI[AI app] -->|MCP| B
+    B --> M[(MongoDB Atlas)]
+    B --> C[Cloudinary<br/>PDFs and images]
+    B --> R[(Redis<br/>cache and queues)]
+    R --> W[BullMQ workers<br/>Render]
+    W --> M
+    W --> C
 ```
 
 ---
@@ -129,21 +108,13 @@ BookHub has a built-in **MCP server**, so students can use their own AI app, suc
 BookHub doesn't run or pay for an LLM. The student's AI app does the thinking, and BookHub only provides the data.
 
 ```mermaid
-sequenceDiagram
-    actor Student
-    participant AI as AI app (Claude)
-    participant MCP as BookHub /mcp
-    participant DB as MongoDB
-
-    Student->>AI: Quiz me on entropy
-    AI->>MCP: search_notes("entropy") + AI token
-    MCP->>MCP: Verify token
-    MCP->>DB: Search notes this user can read
-    DB-->>MCP: Matching pages
-    MCP-->>AI: Notes and page numbers
-    AI->>MCP: read_note(noteId, pages)
-    MCP-->>AI: Page text
-    AI-->>Student: Quiz with page numbers
+flowchart LR
+    ST[Student] -->|1. Quiz me on entropy| AI[AI app<br/>Claude]
+    AI -->|2. search_notes, read_note| MCP[BookHub /mcp<br/>checks the AI token]
+    MCP -->|3. Finds notes this student can read| DB[(MongoDB)]
+    DB -->|4. Matching pages| MCP
+    MCP -->|5. Page text| AI
+    AI -->|6. Quiz with page numbers| ST
 ```
 
 ### How to connect
@@ -190,10 +161,11 @@ Any MCP app that can send an `Authorization` header will work.
 ```mermaid
 flowchart LR
     A[Upload PDF] --> B[Cloudinary]
-    A --> C[BullMQ queue]
-    C --> D[Worker extracts text]
+    A --> C[(BullMQ queue)]
+    C --> D[Worker<br/>extracts text]
+    B --> D
     D --> E[(MongoDB<br/>one document per page)]
-    E --> F[search_notes and read_note]
+    E --> F[search_notes<br/>read_note]
 ```
 
 Scanned and handwritten PDFs have no readable text, so the AI can't read them.
@@ -216,30 +188,17 @@ Scanned and handwritten PDFs have no readable text, so the AI can't read them.
 
 ## 🏗️ Architecture
 
-```text
-              ┌──────────────────┐
-              │   React Frontend │
-              │                  │
-              │ Redux + Router   │
-              └────────┬─────────┘
-                       │
-                    Axios
-                       │
-                       ▼
-              ┌──────────────────┐
-              │  Express Backend │
-              │                  │
-              │ REST API + JWT   │
-              └───────┬──────────┘
-                      │
-              ┌───────┴────────┐
-              ▼                ▼
-          MongoDB            Redis
-
-                       +
-                  Socket.IO
-                  Real-time
-                  events
+```mermaid
+flowchart LR
+    F[React app<br/>Redux Toolkit] -->|Axios| MW[Middlewares<br/>JWT, Zod, rate limits]
+    MW --> CT[Controllers]
+    AI[AI app] -->|AI token| T[MCP tools]
+    T --> S[Services<br/>search and read]
+    CT --> MO[Mongoose models]
+    S --> MO
+    MO --> DB[(MongoDB)]
+    CT --> Q[(Redis<br/>BullMQ queues)]
+    CT -->|Socket.IO| F
 ```
 
 ---
