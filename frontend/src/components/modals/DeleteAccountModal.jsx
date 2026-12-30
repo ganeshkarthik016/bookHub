@@ -50,43 +50,43 @@ export default function DeleteAccountModal() {
                 setPassword("");
                 dispatch(closeModal());
             }} 
-            title="Delete Account"
+            title="Delete account"
             maxWidth="max-w-md"
         >
             <form onSubmit={handleDelete} className="flex flex-col gap-4">
                 
                 {/* Warning Banner */}
-                <div className="flex items-start gap-3 rounded-lg bg-red-50 p-4 text-red-800 border border-red-100">
+                <div className="flex items-start gap-3 rounded-lg bg-red-50 p-4 text-red-800">
                     <AlertTriangle className="h-6 w-6 flex-shrink-0 text-red-600" />
                     <div className="text-sm">
-                        <p className="font-bold">Warning: This action is irreversible.</p>
+                        <p className="font-bold">You can't undo this.</p>
                         <p className="mt-1">
-                            Permanently delete your account and all associated data (notes, playlists, comments, and likes).
+                            Your notes, playlists, comments and likes will be deleted forever.
                         </p>
                     </div>
                 </div>
 
                 {error && (
-                    <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600 border border-red-200">
+                    <div className="notice notice-error">
                         {error}
                     </div>
                 )}
 
                 <div className="mt-2">
                     <Input
-                        label="Confirm Password"
+                        label="Your password"
+                        autoComplete="current-password"
                         type="password"
-                        placeholder="Enter your password to confirm"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                     />
                 </div>
 
-                <div className="mt-4 flex justify-end gap-3 border-t border-gray-100 pt-4">
+                <div className="mt-4 flex justify-end gap-3">
                     <Button 
                         type="button"
-                        bgColor="bg-gray-100" 
-                        textColor="text-gray-700"
+                        bgColor="bg-gray-100 hover:bg-gray-200" 
+                        textColor="text-gray-800"
                         onClick={() => {
                             setError("");
                             setPassword("");
@@ -98,7 +98,7 @@ export default function DeleteAccountModal() {
                     </Button>
                     <Button 
                         type="submit" 
-                        bgColor="bg-red-600 hover:bg-red-700"
+                        bgColor="bg-red-700 hover:bg-red-800"
                         disabled={isLoading || !password}
                         className="flex items-center gap-2"
                     >
@@ -107,7 +107,7 @@ export default function DeleteAccountModal() {
                         ) : (
                             <Trash2 className="h-4 w-4" />
                         )}
-                        Delete Account
+                        Delete account forever
                     </Button>
                 </div>
             </form>

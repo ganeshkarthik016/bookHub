@@ -1,6 +1,12 @@
 // UI / Common
 export { default as Button } from "./ui/Button.jsx";
+export { default as Avatar } from "./ui/Avatar.jsx";
+export { default as Highlight } from "./ui/Highlight.jsx";
+export { default as Loading } from "./ui/Loading.jsx";
+export { default as PageHeader } from "./ui/PageHeader.jsx";
+export { default as Tabs } from "./ui/Tabs.jsx";
 export { default as Input } from "./ui/Input.jsx";
+export { default as OtpInput } from "./ui/OtpInput.jsx";
 export { default as Modal } from "./ui/Modal.jsx";
 export { default as EmptyState } from "./ui/EmptyState.jsx"
 
@@ -21,7 +27,6 @@ export { default as ChangePasswordModal } from "./modals/ChangePasswordModal.jsx
 export { default as EditProfileModal } from "./modals/EditProfileModal.jsx";
 export { default as DeleteAccountModal } from "./modals/DeleteAccountModal.jsx";
 export { default as AiTokenModal } from "./modals/AiTokenModal.jsx";
-export {default as OtpModal} from "./modals/OtpModal.jsx";
 export {default as ResetPasswordModal} from "./modals/ResetPasswordModal.jsx";
 
 

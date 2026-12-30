@@ -1,32 +1,29 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useSelector } from "react-redux";
+import Loading from "../ui/Loading.jsx";
 
 function AuthLayout({ authentication = true }) {
-    const {
-        isAuthenticated,
-        authChecked,
-    } = useSelector((state) => state.auth);
+    const { isAuthenticated, authChecked, user } = useSelector((state) => state.auth);
 
-    if (!authChecked) {
-        return (
-            <div className="flex min-h-screen items-center justify-center bg-gray-50">
-                <p className="text-gray-500 font-medium animate-pulse">Loading...</p>
-            </div>
-        );
-    }
-
-    if (authentication && !isAuthenticated) {
-        return <Navigate to="/login" replace />;
-    }
-
-    if (!authentication && isAuthenticated) {
-        return <Navigate to="/" replace />;
-    }
+    if (!authChecked) return <Loading className="min-h-svh" />;
+    if (authentication && !isAuthenticated) return <Navigate to="/login" replace />;
+    if (!authentication && isAuthenticated) return <Navigate to={user?.isVerified ? "/" : "/verify-email"} replace />;
 
     return (
-        <div className="flex min-h-screen flex-col items-center justify-center bg-gray-100 p-4">
-            <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 shadow-xl">
-                <Outlet />
+        <div className="grid min-h-svh bg-gray-100 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            <div className="banner hidden flex-col justify-between p-10 text-white lg:flex xl:p-14">
+                <p className="text-2xl font-bold tracking-tight">BookHub</p>
+                <div className="max-w-md">
+                    <p className="text-4xl leading-tight font-bold text-balance xl:text-5xl">Your class&apos;s notes, in one place.</p>
+                    <p className="mt-4 text-lg text-blue-100">Share PDFs, build playlists for each exam, and ask your AI to quiz you with page numbers.</p>
+                </div>
+                <span />
+            </div>
+            <div className="flex flex-col items-center px-4 py-8 sm:justify-center sm:py-12">
+                <p className="mb-6 w-full max-w-md text-2xl font-bold tracking-tight text-blue-700 lg:hidden">BookHub</p>
+                <div className="surface w-full max-w-md p-6 sm:p-8">
+                    <Outlet />
+                </div>
             </div>
         </div>
     );

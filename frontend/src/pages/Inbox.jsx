@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { CheckCheck, Loader2, Bell } from "lucide-react";
+import { CheckCheck, Bell } from "lucide-react";
 import { useSocket } from "../context/SocketContext";
 import { getNotifications, markNotificationAsRead, markAllNotificationsAsRead, deleteNotification } from "../services/notification.service";
 import { markNotificationRead, markAllNotificationsRead, removeNotification, addNotification } from "../store/slices/notificationSlice";
-import { NotificationCard, EmptyState } from "../components";
+import { Button, EmptyState, Loading, NotificationCard, PageHeader } from "../components";
 
 export default function Inbox() {
     const dispatch = useDispatch();
@@ -95,37 +95,23 @@ export default function Inbox() {
     };
 
     return (
-        <div className="mx-auto w-full max-w-3xl pb-12">
-            <div className="mb-6 flex items-end justify-between border-b border-gray-200 pb-4">
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Inbox</h1>
-                    <p className="mt-1 text-sm text-gray-500">Manage your notifications and alerts.</p>
-                </div>
-                
-                <button 
-                    bgColor="bg-blue-50" 
-                    textColor="text-blue-600 hover:bg-blue-100"
-                    onClick={handleMarkAllAsRead}
-                    disabled={unreadCount === 0}
-                    className="flex items-center gap-2 px-3 py-1.5 text-sm"
-                >
-                    <CheckCheck className="h-4 w-4" />
-                    Mark all as read
-                </button>
-            </div>
+        <div className="mx-auto max-w-3xl">
+            <PageHeader title="Inbox">
+                <Button onClick={handleMarkAllAsRead} disabled={unreadCount === 0} bgColor="bg-white hover:bg-gray-200" textColor="text-gray-800">
+                    <CheckCheck className="h-4 w-4" /> Mark all as read
+                </Button>
+            </PageHeader>
 
             {isLoading ? (
-                <div className="flex min-h-[40vh] items-center justify-center">
-                    <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-                </div>
+                <Loading />
             ) : notifications.length === 0 ? (
                 <EmptyState 
                     icon={Bell}
-                    title="All caught up!" 
-                    description="You don't have any notifications right now." 
+                    title="You're all caught up"
+                    description="Likes, comments and follows will appear here." 
                 />
             ) : (
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-2">
                     {notifications.map((notif) => (
                         <NotificationCard 
                             key={notif._id} 
@@ -138,9 +124,9 @@ export default function Inbox() {
                     {hasMore && (
                         <button
                             onClick={loadMore}
-                            className="mt-6 rounded-lg border border-gray-200 bg-white py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                            className="mt-4 rounded-lg bg-white py-3 font-semibold text-gray-800 shadow-sm hover:bg-gray-50"
                         >
-                            Load Older Notifications
+                            Load older notifications
                         </button>
                     )}
                 </div>

@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
-import { Heart, Loader2 } from "lucide-react";
+import { Heart } from "lucide-react";
 import { useSelector } from "react-redux";
 import { toggleLike, isLiked as checkLikeStatus } from "../../services/like.service";
+import { plural } from "../../utils/format";
 
 export default function LikeButton({ noteId, initialLikesCount = 0 }) {
     const { user: currentUser } = useSelector((state) => state.auth);
@@ -54,32 +55,19 @@ export default function LikeButton({ noteId, initialLikesCount = 0 }) {
         }
     };
 
-    if (isChecking) {
-        return (
-            <div className="flex h-8 w-12 items-center justify-center">
-                <Loader2 className="h-4 w-4 animate-spin text-gray-400" />
-            </div>
-        );
-    }
-
     return (
         <button
+            type="button"
             onClick={onLikeClick}
-            disabled={isLoading}
-            className="group flex items-center gap-1.5 transition-colors focus:outline-none disabled:opacity-50"
+            disabled={isLoading || isChecking}
+            aria-pressed={isLiked}
+            aria-label={`${isLiked ? "Unlike" : "Like"}, ${plural(likesCount, "like")}`}
+            className={`flex h-10 items-center gap-2 rounded-lg px-3 font-semibold tabular-nums ${
+                isLiked ? "bg-blue-100 text-blue-800" : "text-gray-600 hover:bg-gray-200 hover:text-gray-900"
+            }`}
         >
-            <div className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
-                isLiked 
-                    ? "bg-red-50 text-red-500" 
-                    : "bg-gray-50 text-gray-500 hover:bg-red-50 hover:text-red-500"
-            }`}>
-                <Heart 
-                    className={`h-4 w-4 transition-all ${isLiked ? "fill-current scale-110" : ""}`} 
-                />
-            </div>
-            <span className={`text-sm font-medium ${isLiked ? "text-red-500" : "text-gray-600"}`}>
-                {likesCount}
-            </span>
+            <Heart className={`h-5 w-5 ${isLiked ? "fill-current" : ""}`} />
+            {likesCount}
         </button>
     );
 }

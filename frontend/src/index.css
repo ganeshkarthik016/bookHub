@@ -1,1 +1,212 @@
 @import "tailwindcss";
+@import "@fontsource-variable/atkinson-hyperlegible-next";
+@import "@fontsource-variable/atkinson-hyperlegible-mono";
+
+/* every blue and gray shares hue 264, so shades never drift apart */
+@theme {
+    --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
+
+    --color-gray-50: oklch(0.982 0.005 264);
+    --color-gray-100: oklch(0.956 0.01 264);
+    --color-gray-200: oklch(0.916 0.015 264);
+    --color-gray-300: oklch(0.852 0.021 264);
+    --color-gray-400: oklch(0.62 0.03 264);
+    --color-gray-500: oklch(0.52 0.034 264);
+    --color-gray-600: oklch(0.445 0.036 264);
+    --color-gray-700: oklch(0.375 0.038 264);
+    --color-gray-800: oklch(0.29 0.04 264);
+    --color-gray-900: oklch(0.215 0.042 264);
+
+    --color-blue-50: oklch(0.955 0.024 264);
+    --color-blue-100: oklch(0.915 0.046 264);
+    --color-blue-200: oklch(0.86 0.076 264);
+    --color-blue-300: oklch(0.77 0.12 264);
+    --color-blue-400: oklch(0.67 0.17 264);
+    --color-blue-500: oklch(0.57 0.21 264);
+    --color-blue-600: oklch(0.49 0.215 264);
+    --color-blue-700: oklch(0.425 0.19 264);
+    --color-blue-800: oklch(0.36 0.155 264);
+    --color-blue-900: oklch(0.29 0.115 264);
+
+    --shadow-sm: 0 1px 2px oklch(0.29 0.08 264 / 0.07);
+    --shadow-md: 0 4px 14px oklch(0.29 0.08 264 / 0.1);
+    --shadow-lg: 0 12px 32px oklch(0.29 0.08 264 / 0.16);
+    --shadow-xl: 0 20px 48px oklch(0.29 0.08 264 / 0.2);
+
+    --animate-pop: pop 160ms cubic-bezier(0.2, 0.8, 0.3, 1);
+    --animate-slide-in: slide-in 200ms cubic-bezier(0.2, 0.8, 0.3, 1);
+
+    @keyframes pop {
+        from { opacity: 0; }
+    }
+    @keyframes slide-in {
+        from { transform: translateX(-100%); }
+    }
+}
+
+@layer base {
+    html {
+        background: var(--color-gray-100);
+        color: var(--color-gray-800);
+    }
+
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+    }
+
+    button {
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    button:disabled {
+        cursor: not-allowed;
+    }
+
+    code,
+    .code {
+        font-family: var(--font-mono);
+        font-feature-settings: "zero";
+        font-variant-numeric: slashed-zero tabular-nums;
+    }
+
+    mark {
+        margin-inline: -0.15em;
+        padding: 0.05em 0.15em;
+        border-radius: 0.2em;
+        background: var(--color-blue-200);
+        color: var(--color-blue-900);
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+    }
+
+    input[type="checkbox"] {
+        accent-color: var(--color-blue-600);
+    }
+}
+
+@layer components {
+    .surface {
+        border-radius: 0.875rem;
+        background: white;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .field {
+        width: 100%;
+        border: 1px solid var(--color-gray-300);
+        border-radius: 0.5rem;
+        background: white;
+        padding: 0.5rem 0.75rem;
+        color: var(--color-gray-900);
+    }
+
+    .field::placeholder {
+        color: var(--color-gray-500);
+    }
+
+    .link {
+        border-radius: 0.2rem;
+        color: var(--color-blue-700);
+        font-weight: 600;
+    }
+
+    .link:hover:not(:disabled) {
+        text-decoration: underline;
+    }
+
+    .link:disabled {
+        color: var(--color-gray-500);
+        font-weight: 500;
+    }
+
+    .notice {
+        border-radius: 0.5rem;
+        padding: 0.75rem;
+        font-size: 0.875rem;
+        overflow-wrap: anywhere;
+    }
+
+    .notice-error {
+        background: var(--color-red-50);
+        color: var(--color-red-800);
+    }
+
+    .notice-success {
+        background: var(--color-blue-50);
+        color: var(--color-blue-800);
+    }
+
+    .icon-button {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 0.5rem;
+        color: var(--color-gray-600);
+    }
+
+    .icon-button:hover:not(:disabled) {
+        background: var(--color-gray-200);
+        color: var(--color-gray-900);
+    }
+
+    .icon-button:disabled {
+        opacity: 0.4;
+    }
+
+    .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+        gap: 1.25rem;
+    }
+
+    /* stops follow an ease curve so the blend has no visible edge */
+    .banner {
+        background: linear-gradient(
+            100deg,
+            var(--color-blue-800) 0%,
+            color-mix(in oklch, var(--color-blue-800) 95%, var(--color-blue-500)) 15%,
+            color-mix(in oklch, var(--color-blue-800) 80%, var(--color-blue-500)) 32%,
+            color-mix(in oklch, var(--color-blue-800) 50%, var(--color-blue-500)) 53%,
+            color-mix(in oklch, var(--color-blue-800) 20%, var(--color-blue-500)) 74%,
+            color-mix(in oklch, var(--color-blue-800) 5%, var(--color-blue-500)) 89%,
+            var(--color-blue-500) 100%
+        );
+    }
+
+    .hang-quote {
+        text-indent: -0.42em;
+    }
+}
+
+/* outside the layers so no utility class can remove it */
+:focus-visible {
+    outline: 3px solid var(--color-blue-500);
+    outline-offset: 2px;
+}
+
+.banner :focus-visible,
+.on-dark:focus-visible {
+    outline-color: white;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 1ms !important;
+        transition-duration: 1ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .animate-spin {
+        animation-duration: 1.5s !important;
+    }
+}

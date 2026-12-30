@@ -4,6 +4,7 @@ import { Check, Copy, Loader2, Sparkles, Trash2 } from "lucide-react";
 import { closeModal } from "../../store/slices/uiSlice";
 import { getAiTokenStatus, generateAiToken, revokeAiToken } from "../../services/user.service";
 import conf from "../../conf/conf";
+import { formatDate } from "../../utils/format";
 import Modal from "../ui/Modal";
 import Button from "../ui/Button";
 
@@ -24,11 +25,11 @@ function CopyField({ label, value }) {
 
     return (
         <div>
-            <p className="mb-1 text-sm font-medium text-gray-700">{label}</p>
-            <div className="flex items-start gap-2 rounded-lg border border-gray-200 bg-gray-50 p-2">
-                <code className="min-w-0 flex-1 break-all py-1 text-xs text-gray-800">{value}</code>
-                <button type="button" onClick={copy} aria-label={`Copy ${label}`} className="rounded p-1.5 text-gray-500 hover:bg-gray-200 hover:text-gray-800">
-                    {copied ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
+            <p className="mb-1 text-sm font-semibold text-gray-700">{label}</p>
+            <div className="flex items-start gap-2 rounded-lg bg-gray-100 p-2">
+                <code className="min-w-0 flex-1 break-all py-1 text-sm text-gray-800">{value}</code>
+                <button type="button" onClick={copy} aria-label={`Copy ${label}`} className="rounded p-1.5 text-gray-600 hover:bg-gray-200 hover:text-gray-800">
+                    {copied ? <Check className="h-4 w-4 text-blue-700" /> : <Copy className="h-4 w-4" />}
                 </button>
             </div>
         </div>
@@ -86,7 +87,7 @@ export default function AiTokenModal() {
     return (
         <Modal isOpen={isOpen} onClose={() => dispatch(closeModal())} title="Connect your AI" maxWidth="max-w-lg">
             <div className="flex flex-col gap-4">
-                {error && <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600 border border-red-100">{error}</div>}
+                {error && <div className="notice notice-error">{error}</div>}
 
                 <p className="text-sm text-gray-600">
                     Let an AI app like Claude search and read your notes, then summarize them or quiz you. It can&apos;t change or delete anything.
@@ -94,7 +95,7 @@ export default function AiTokenModal() {
 
                 {token ? (
                     <>
-                        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                        <div className="rounded-lg bg-blue-100 p-3 text-sm font-medium text-blue-900">
                             Copy this token now. You won&apos;t see it again. Anyone who has it can read your notes, including private ones.
                         </div>
                         <CopyField label="AI token" value={token} />
@@ -116,15 +117,15 @@ export default function AiTokenModal() {
                     !isLoading && (
                         <p className="rounded-lg bg-gray-50 p-3 text-sm text-gray-600">
                             {createdAt
-                                ? `You have an active token, created on ${new Date(createdAt).toLocaleDateString()}. Lost it? Generate a new one.`
+                                ? `You have an active token, created on ${formatDate(createdAt)}. Lost it? Generate a new one.`
                                 : "You don't have an AI token yet."}
                         </p>
                     )
                 )}
 
-                <div className="flex justify-end gap-3 border-t border-gray-100 pt-4">
+                <div className="flex justify-end gap-3">
                     {createdAt && (
-                        <Button bgColor="bg-red-50" textColor="text-red-600" onClick={revoke} disabled={isLoading} className="flex items-center gap-2">
+                        <Button bgColor="bg-red-50 hover:bg-red-100" textColor="text-red-700" onClick={revoke} disabled={isLoading} className="flex items-center gap-2">
                             <Trash2 className="h-4 w-4" /> Revoke
                         </Button>
                     )}

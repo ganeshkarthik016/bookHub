@@ -5,20 +5,21 @@ export default function SearchBar() {
     const navigate = useNavigate();
 
     const handleSearch = (e) => {
-        if (e.key === 'Enter' && e.target.value.trim()) {
-            navigate(`/search?q=${e.target.value.trim()}`);
-        }
+        e.preventDefault();
+        const query = new FormData(e.currentTarget).get("q").trim();
+        if (query) navigate(`/search?q=${encodeURIComponent(query)}`);
     };
 
     return (
-        <div className="hidden max-w-md flex-1 items-center rounded-lg border border-gray-300 bg-gray-50 px-3 py-1.5 focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 md:flex mx-4">
-            <Search className="h-5 w-5 text-gray-400" />
+        <form role="search" onSubmit={handleSearch} className="relative mx-auto hidden w-full max-w-md md:block">
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-500" />
             <input
-                type="text"
-                placeholder="Search users or notes... (Press Enter)"
-                className="ml-2 w-full bg-transparent outline-none"
-                onKeyDown={handleSearch}
+                type="search"
+                name="q"
+                aria-label="Search notes and people"
+                placeholder="Search notes and people"
+                className="w-full rounded-lg bg-white py-2 pr-3 pl-9 text-gray-900 shadow-sm placeholder:text-gray-500"
             />
-        </div>
+        </form>
     );
 }

@@ -1,14 +1,13 @@
 import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Loader2 } from "lucide-react";
 
 // Redux Actions & Services
 import { loginSuccess, logout } from "./store/slices/authSlice"; 
 import { getCurrentUser } from "./services/auth.service";
 
 // Layouts & Global Components
-import { MainLayout, AuthLayout } from "./components/index.js"; 
+import { MainLayout, AuthLayout, Loading } from "./components/index.js"; 
 import GlobalModals from "./components/GlobalModals";
 
 // Pages
@@ -55,9 +54,7 @@ function App() {
 
     if (isCheckingAuth) {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-gray-50">
-                <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
-            </div>
+            <Loading className="min-h-svh" />
         );
     }
 
@@ -101,7 +98,7 @@ function App() {
                 </Route>
 
                 {/* --- 404 CATCH-ALL --- */}
-                <Route path="*" element={<NotFound />} />
+                <Route path="" element={<NotFound />} />
                 
             </Routes>
         </BrowserRouter>

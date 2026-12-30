@@ -21,7 +21,7 @@ const Input = React.forwardRef(function Input(
             )}
             <input
                 type={type}
-                className={`w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-black outline-none duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 ${className}`}
+                className={`field ${className}`}
                 ref={ref}
                 id={id}
                 {...props}

@@ -6,6 +6,7 @@ import { User } from "../models/user.model.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { apiError } from "../utils/apiError.js";
 import { apiResponse } from "../utils/apiResponse.js";
+import { canRead } from "../services/note.service.js";
 
 //usefull function
 const isAuthorizedEditor = async (playlistId, userId) => {
@@ -247,10 +248,12 @@ const getPlaylistItems = asyncHandler(async (req, res) => {
     }
 
     const playlistItems = await PlaylistItem.find({ playlist: playlistId })
-        .populate(
-            "note",
-            "title coverImage owner likesCount views downloads"
-        )
+        .populate({
+            path: "note",
+            select: "title description tags isPrivate coverImage owner likesCount views downloads",
+            match: canRead(req.user._id),
+            populate: { path: "owner", select: "userName profilePic" },
+        })
         .sort({ order: 1 });
 
     return res.status(200).json(
