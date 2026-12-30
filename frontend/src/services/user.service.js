@@ -46,6 +46,28 @@ export const deleteAccount = async (passwordData) => {
     } catch (error) { handleError(error); }
 };
 
+// AI token
+export const getAiTokenStatus = async () => {
+    try {
+        const response = await api.get("/users/ai-token");
+        return response.data.data;
+    } catch (error) { handleError(error); }
+};
+
+export const generateAiToken = async () => {
+    try {
+        const response = await api.post("/users/ai-token");
+        return response.data.data;
+    } catch (error) { handleError(error); }
+};
+
+export const revokeAiToken = async () => {
+    try {
+        const response = await api.delete("/users/ai-token");
+        return response.data.data;
+    } catch (error) { handleError(error); }
+};
+
 // OTP Services
 export const forgetPasswordGenerateOtp = async (data) => {
     try {

@@ -62,6 +62,17 @@ const userSchema = new mongoose.Schema(
             type: String,
         },
 
+        aiToken: {
+            hash: {
+                type: String,
+                select: false,
+            },
+            createdAt: {
+                type: Date,
+                select: false,
+            },
+        },
+
         isVerified: {
             type: Boolean,
             default: false
@@ -72,6 +83,8 @@ const userSchema = new mongoose.Schema(
         timestamps: true,
     }
 );
+
+userSchema.index({ "aiToken.hash": 1 }, { unique: true, sparse: true });
 
 // Hash password before saving
 userSchema.pre("save", async function () {

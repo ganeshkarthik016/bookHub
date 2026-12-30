@@ -20,6 +20,7 @@ export { default as ManageMembersModal } from "./modals/ManageMembersModal.jsx";
 export { default as ChangePasswordModal } from "./modals/ChangePasswordModal.jsx";
 export { default as EditProfileModal } from "./modals/EditProfileModal.jsx";
 export { default as DeleteAccountModal } from "./modals/DeleteAccountModal.jsx";
+export { default as AiTokenModal } from "./modals/AiTokenModal.jsx";
 export {default as OtpModal} from "./modals/OtpModal.jsx";
 export {default as ResetPasswordModal} from "./modals/ResetPasswordModal.jsx";
 
