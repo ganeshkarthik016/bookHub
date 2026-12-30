@@ -34,7 +34,7 @@ The Express.js and Node.js backend for **BookHub**. It handles user authenticati
 | Caching                   | Redis                                        |
 | Real-time                 | Socket.IO                                    |
 | Authentication & Security | JWT, bcrypt, rate-limiting                   |
-| Email Services            | Nodemailer (OTPs & verification)             |
+| Email Services            | Nodemailer or Brevo API (OTPs)               |
 | File Uploads              | Multer                                       |
 | File Storage              | Cloudinary                                   |
 | Validation                | Zod                                          |
@@ -107,6 +107,8 @@ cp .env.example .env
 ```
 
 Populate your `.env` with the necessary keys — MongoDB URI, Redis host/port, JWT secrets, Nodemailer credentials, Cloudinary credentials, etc. See `.env.example` for the full list of required variables.
+
+OTP emails use Gmail SMTP by default. Hosts that block SMTP, such as Render's free plan, need `BREVO_API_KEY` and `EMAIL_FROM` instead, which send the same emails over HTTPS.
 
 ### 3. Running the Server
 

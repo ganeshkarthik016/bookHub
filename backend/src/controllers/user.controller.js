@@ -20,8 +20,7 @@ import {
     deleteFromCloudinary,
 } from "../utils/cloudinary.js";
 import mongoose from "mongoose";
-import { redisClient } from "../utils/redis.js";
-import bcrypt from "bcrypt";
+import { sendOtp, checkOtp, clearOtp } from "../utils/otp.js";
 
 const registerUser = asyncHandler(async (req, res) => {
     const { userFullName, email, userName, password, bio } = req.body;
@@ -369,25 +368,11 @@ const forgetPasswordGenerateOtp = asyncHandler(async (req, res) => {
         throw new apiError(400, "User email not verified");
     }
 
-    // Check Redis for an existing OTP to prevent spam
-    const redisKey = `reset_otp:${user.email}`;
-    const existingOtp = await redisClient.get(redisKey);
-    if (existingOtp) {
-        throw new apiError(429, "OTP already sent. Please wait.");
-    }
-
-    const otp = crypto.randomInt(100000, 999999).toString();
-    const hashedOtp = await bcrypt.hash(otp, 10);
-
-    // Save to Redis with a 900-second (15-minute) TTL
-    await redisClient.setEx(redisKey, 900, hashedOtp);
-
-    const message = `Hello!\n\nYour 6-digit password reset code is: ${otp}\n\nThis code will expire in 15 minutes.`;
-
-    await sendEmail({
+    await sendOtp({
+        key: `reset_otp:${user.email}`,
         email: user.email,
         subject: "Password Reset",
-        message,
+        purpose: "password reset",
     });
 
     return res.status(200).json(
@@ -403,20 +388,15 @@ const verifyResetPasswordOtp = asyncHandler(async (req, res) => {
         throw new apiError(404, "User not found");
     }
 
-    // Fetch the hashed OTP from Redis
     const redisKey = `reset_otp:${user.email}`;
-    const hashedOtp = await redisClient.get(redisKey);
-
-    if (!hashedOtp || !(await bcrypt.compare(otp, hashedOtp))) {
-        throw new apiError(400, "Invalid or expired OTP");
-    }
+    await checkOtp(redisKey, otp);
 
     user.password = newPassword;
     user.refreshToken = "";
     user.aiToken = undefined;
     await user.save({ validateBeforeSave: false });
 
-    await redisClient.del(redisKey);
+    await clearOtp(redisKey);
 
     return res.status(200).json(
         new apiResponse(200, {}, "Password reset successfully")
@@ -630,8 +610,6 @@ const deleteUser = asyncHandler(async (req, res) => {
 
 // to verify email
 
-import crypto from "crypto";
-import { sendEmail } from "../utils/emailHandler.js";
 
 const createAndSendEmailVerificationOtp = asyncHandler(async (req, res) => {
     const user = await User.findById(req.user._id);
@@ -642,25 +620,11 @@ const createAndSendEmailVerificationOtp = asyncHandler(async (req, res) => {
         throw new apiError(400, "User already verified");
     }
 
-    const redisKey = `verify_otp:${user._id}`;
-    const existingOtp = await redisClient.get(redisKey);
-
-    if (existingOtp) {
-        throw new apiError(429, "OTP already sent. Please wait.");
-    }
-
-    const otp = crypto.randomInt(100000, 999999).toString();
-    const hashedOtp = await bcrypt.hash(otp, 10);
-
-    // Save to Redis with a 900-second (15-minute) TTL
-    await redisClient.setEx(redisKey, 900, hashedOtp);
-
-    const message = `Hello!\n\nYour 6-digit verification code is: ${otp}\n\nThis code will expire in 15 minutes.`;
-
-    await sendEmail({
+    await sendOtp({
+        key: `verify_otp:${user._id}:${user.email}`,
         email: user.email,
         subject: "Email Verification",
-        message,
+        purpose: "verification",
     });
 
     return res.status(200).json(
@@ -679,18 +643,14 @@ const verifyEmailOtp = asyncHandler(async (req, res) => {
         throw new apiError(400, "User already verified");
     }
 
-    const redisKey = `verify_otp:${user._id}`;
-    const hashedOtp = await redisClient.get(redisKey);
-
-    if (!hashedOtp || !(await bcrypt.compare(otp, hashedOtp))) {
-        throw new apiError(400, "Invalid or expired OTP");
-    }
+    const redisKey = `verify_otp:${user._id}:${user.email}`;
+    await checkOtp(redisKey, otp);
 
     user.isVerified = true;
     await user.save({ validateBeforeSave: false });
 
     // Delete the OTP from Redis upon successful verification
-    await redisClient.del(redisKey);
+    await clearOtp(redisKey);
 
     return res.status(200).json(
         new apiResponse(200, {}, "Email verified successfully")

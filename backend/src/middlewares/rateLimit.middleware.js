@@ -28,7 +28,7 @@ export const registerLimiter = rateLimit({
 export const otpLimiter = rateLimit({
     ...options,
     windowMs: 10 * 60 * 1000,
-    max: 3,
+    max: 10,
     message: {
         success: false,
         message: "Too many OTP requests. Please try again later."
