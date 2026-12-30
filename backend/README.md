@@ -1,6 +1,6 @@
 # ⚙️ BookHub — Backend
 
-The Express.js and Node.js backend for **BookHub**. It handles user authentication, RESTful API endpoints for study materials, database access (MongoDB), caching (Redis), background jobs (BullMQ), and real-time communication via Socket.IO.
+The Express.js and Node.js backend for **BookHub**. It handles user authentication, RESTful API endpoints for study materials, database access (MongoDB), caching (Redis), background jobs (BullMQ), an MCP server for AI apps, and real-time communication via Socket.IO.
 
 > Looking for the frontend? See the [Frontend README](../frontend/README.md).
 > Looking for the project overview? See the [Root README](../README.md).
@@ -20,6 +20,7 @@ The Express.js and Node.js backend for **BookHub**. It handles user authenticati
   - [Playlists & Sharing](#-playlists--sharing)
   - [Notifications](#-notifications)
   - [Written Notes / Blogs](#️-written-notes--blogs)
+  - [AI Token & MCP](#-ai-token--mcp)
 
 ---
 
@@ -36,7 +37,9 @@ The Express.js and Node.js backend for **BookHub**. It handles user authenticati
 | Email Services            | Nodemailer (OTPs & verification)             |
 | File Uploads              | Multer                                       |
 | File Storage              | Cloudinary                                   |
-| Background Jobs           | BullMQ, PDFKit (written-note PDF generation) |
+| Validation                | Zod                                          |
+| Background Jobs           | BullMQ, PDFKit, unpdf (PDF text extraction)  |
+| AI Integration            | Model Context Protocol (MCP) SDK             |
 | Containerization          | Docker                                       |
 
 ---
@@ -49,12 +52,15 @@ backend/
 ├── src/
 │   ├── controllers/        # Route logic and request handling
 │   ├── db/                 # Database connection setup (MongoDB)
-│   ├── middlewares/        # Custom middlewares (auth, rate limits, multer, etc.)
+│   ├── mcp/                # MCP server and its tools for AI apps
+│   ├── middlewares/        # Custom middlewares (auth, validation, rate limits, multer, etc.)
 │   ├── models/             # Mongoose schemas and models
 │   ├── queues/             # BullMQ queue definitions
 │   ├── routes/             # Express route definitions
+│   ├── services/           # Search and read logic used by the MCP tools
 │   ├── utils/              # Helper functions, custom error/response classes
-│   ├── workers/            # BullMQ background workers (written-note PDF generation)
+│   ├── validators/         # Zod schemas, one file per feature
+│   ├── workers/            # BullMQ workers (written-note PDFs, PDF text extraction)
 │   ├── app.js              # Express app setup and middleware configuration
 │   ├── constants.js        # Global constants (DB names, etc.)
 │   └── index.js            # Main entry point, server & Socket.IO initialization
@@ -80,7 +86,7 @@ backend/
 
 Make sure you have the following installed:
 
-- **Node.js** v20 or higher (the Docker image uses Node 22)
+- **Node.js** v22 to v24 (the Docker image and CI use Node 22)
 - **MongoDB** (local instance or MongoDB Atlas)
 - **Redis** (local instance or cloud Redis)
 - **Docker** (optional, for containerized setup)
@@ -116,15 +122,18 @@ npm run dev
 npm start
 ```
 
-### 4. Written-Note PDF Worker
+### 4. Background Workers
 
-Written notes are saved immediately, and their PDFs are generated in the background. Run this in a second terminal alongside the API server:
+`npm start` runs the API and the workers together. With `npm run dev`, run the workers in a second terminal:
 
 ```bash
 npm run worker
 ```
 
-The worker generates PDFs for written notes, uploads them to Cloudinary, and updates each note's PDF status: `PENDING` → `PROCESSING` → `READY` (or `FAILED`).
+There are two workers:
+
+- **Written-note PDFs:** generates a PDF for each written note, uploads it to Cloudinary, and updates `pdfStatus`: `PENDING` → `PROCESSING` → `READY` (or `FAILED`).
+- **PDF text extraction:** reads the text of each uploaded PDF, saves it page by page, and updates `textStatus`: `PENDING` → `READY`, `EMPTY` (scanned or handwritten), or `FAILED`. Notes uploaded before this feature are queued when the worker starts.
 
 ### 5. Running with Docker (optional)
 
@@ -264,6 +273,23 @@ Both scripts are run automatically in CI on every push and pull request — see 
 | `DELETE` | `/:blogId` | Delete a written note (owner only)                                                                |
 
 > Written-note PDFs are generated asynchronously, stored in Cloudinary, and are available for viewing or download once the status is `READY`.
+
+### 🤖 AI Token & MCP
+
+| Method   | Endpoint                 | Auth     | Description                                     |
+| -------- | ------------------------ | -------- | ----------------------------------------------- |
+| `GET`    | `/api/v1/users/ai-token` | Login    | Check whether the user has a token              |
+| `POST`   | `/api/v1/users/ai-token` | Login    | Generate a token, replacing the old one         |
+| `DELETE` | `/api/v1/users/ai-token` | Login    | Revoke the token                                |
+| `POST`   | `/mcp`                   | AI token | MCP endpoint used by AI apps (Streamable HTTP)  |
+
+Test it with the MCP Inspector:
+
+```bash
+npx @modelcontextprotocol/inspector --cli http://localhost:8000/mcp --transport http --header "Authorization: Bearer <your AI token>" --method tools/list
+```
+
+> The tool list and connection steps are in the [root README](../README.md#-connect-your-ai-mcp).
 
 ---
 

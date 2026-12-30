@@ -2,6 +2,8 @@ import { Blog } from "../models/blog.model.js";
 import { apiError } from "../utils/apiError.js";
 import { getWords, getPreview } from "../utils/searchText.js";
 
+const PART_SIZE = 20000;
+
 const listWrittenNotes = (userId) =>
     Blog.find({ owner: userId })
         .select("title description updatedAt")
@@ -32,12 +34,24 @@ const searchWrittenNotes = async (userId, query, limit = 5) => {
     }));
 };
 
-const readWrittenNote = async (userId, writtenNoteId) => {
+const readWrittenNote = async (userId, writtenNoteId, part) => {
     const note = await Blog.findOne({ _id: writtenNoteId, owner: userId })
         .select("title description content updatedAt")
         .lean();
     if (!note) throw new apiError(404, "Written note not found");
-    return note;
+
+    const totalParts = Math.ceil(note.content.length / PART_SIZE);
+    if (part > totalParts) throw new apiError(400, `This note has only ${totalParts} parts`);
+
+    return {
+        writtenNoteId,
+        title: note.title,
+        description: note.description,
+        updatedAt: note.updatedAt,
+        content: note.content.slice((part - 1) * PART_SIZE, part * PART_SIZE),
+        totalParts,
+        nextPart: part < totalParts ? part + 1 : null,
+    };
 };
 
 export { listWrittenNotes, searchWrittenNotes, readWrittenNote };

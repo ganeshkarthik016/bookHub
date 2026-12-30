@@ -1,6 +1,6 @@
 # 📚 BookHub
 
-**BookHub** is a full-stack study and knowledge-sharing platform where students can create, upload, organize, discover, and interact with study material — combining note sharing, social features, playlists, search, and real-time notifications into a single platform.
+**BookHub** is a full-stack study and knowledge-sharing platform where students can create, upload, organize, discover, and interact with study material — combining note sharing, social features, playlists, search, and real-time notifications into a single platform. Students can also connect their own AI app to search, summarize, and quiz themselves on their notes.
 
 [![Live Demo](https://img.shields.io/badge/demo-live-brightgreen)](https://book-hub-ashy-six.vercel.app)
 [![CI](https://github.com/ganeshkarthik016/bookHub/actions/workflows/ci.yml/badge.svg)](https://github.com/ganeshkarthik016/bookHub/actions/workflows/ci.yml)
@@ -14,6 +14,7 @@
 
 - [Live Deployment](#-live-deployment)
 - [Features](#-features)
+- [Connect Your AI (MCP)](#-connect-your-ai-mcp)
 - [Tech Stack](#️-tech-stack)
 - [Architecture](#️-architecture)
 - [Project Structure](#-project-structure)
@@ -107,9 +108,95 @@ BookHub is deployed using managed cloud services in production.
 - 🔔 Real-time notifications with unread/read management and deletion
 - ⚡ Real-time updates via Socket.IO
 
+**AI**
+
+- 🤖 MCP server that lets students search and read their notes from their own AI app
+- 📑 Background text extraction, so the text inside PDFs is searchable by AI
+- 🔑 Personal AI tokens that can be revoked at any time
+
 **Infrastructure**
 
 - ☁️ Cloudinary storage for note assets and generated written-note PDFs
+
+---
+
+## 🤖 Connect Your AI (MCP)
+
+BookHub has a built-in **MCP server**, so students can use their own AI app, such as Claude, with their notes. For example:
+
+> *"Search my BookHub notes for entropy and quiz me. Mention the page numbers."*
+
+BookHub doesn't run or pay for an LLM. The student's AI app does the thinking, and BookHub only provides the data.
+
+```mermaid
+sequenceDiagram
+    actor Student
+    participant AI as AI app (Claude)
+    participant MCP as BookHub /mcp
+    participant DB as MongoDB
+
+    Student->>AI: Quiz me on entropy
+    AI->>MCP: search_notes("entropy") + AI token
+    MCP->>MCP: Verify token
+    MCP->>DB: Search notes this user can read
+    DB-->>MCP: Matching pages
+    MCP-->>AI: Notes and page numbers
+    AI->>MCP: read_note(noteId, pages)
+    MCP-->>AI: Page text
+    AI-->>Student: Quiz with page numbers
+```
+
+### How to connect
+
+1. In BookHub, open **Settings → Connect your AI** and generate an AI token.
+2. Add BookHub to your AI app with this server URL and your token:
+
+   ```text
+   URL:    https://bookhub-ywkk.onrender.com/mcp
+   Header: Authorization: Bearer <your AI token>
+   ```
+
+   For Claude Code:
+
+   ```bash
+   claude mcp add --transport http bookhub https://bookhub-ywkk.onrender.com/mcp --header "Authorization: Bearer <your AI token>"
+   ```
+
+3. Ask a question, or use the **Ask in Claude**, **Summarize** and **Quiz me** buttons on the website.
+
+Any MCP app that can send an `Authorization` header will work.
+
+### Tools
+
+| Tool                    | What it does                                                         |
+| ----------------------- | -------------------------------------------------------------------- |
+| `search_notes`          | Searches titles, tags, descriptions, PDF text and your written notes |
+| `read_note`             | Reads a PDF note, up to 10 pages at a time                           |
+| `read_written_note`     | Reads a note you typed on BookHub                                    |
+| `list_my_notes`         | Lists the notes you uploaded                                         |
+| `list_my_written_notes` | Lists the notes you typed                                            |
+| `list_my_playlists`     | Lists your playlists                                                 |
+| `get_playlist_notes`    | Lists the notes in a playlist, in order                              |
+
+### How it stays safe
+
+- **Read-only:** no tool can create, change or delete anything.
+- **Private notes stay private:** every search and read is limited to public notes and the user's own notes.
+- **Tokens are hashed:** only a SHA-256 hash is stored. The token is shown once and can be revoked at any time.
+- **Password changes cancel the token,** and requests are limited to 60 per minute for each user.
+
+### How PDFs become searchable
+
+```mermaid
+flowchart LR
+    A[Upload PDF] --> B[Cloudinary]
+    A --> C[BullMQ queue]
+    C --> D[Worker extracts text]
+    D --> E[(MongoDB<br/>one document per page)]
+    E --> F[search_notes and read_note]
+```
+
+Scanned and handwritten PDFs have no readable text, so the AI can't read them.
 
 ---
 
@@ -120,8 +207,10 @@ BookHub is deployed using managed cloud services in production.
 | **Frontend**     | React, Vite, React Router, Redux Toolkit, Tailwind CSS, Axios, Socket.IO Client |
 | **Backend**      | Node.js, Express.js, MongoDB, Mongoose, Redis, Socket.IO                        |
 | **Auth & Mail**  | JWT, bcrypt, Nodemailer                                                         |
-| **Files & Jobs** | Multer, Cloudinary, BullMQ, PDFKit                                              |
-| **DevOps**       | Docker                                                                          |
+| **Validation**   | Zod                                                                             |
+| **Files & Jobs** | Multer, Cloudinary, BullMQ, PDFKit, unpdf                                       |
+| **AI**           | Model Context Protocol (MCP) TypeScript SDK                                     |
+| **DevOps**       | Docker, GitHub Actions                                                          |
 
 ---
 
@@ -132,7 +221,6 @@ BookHub is deployed using managed cloud services in production.
               │   React Frontend │
               │                  │
               │ Redux + Router   │
-              │ React Hook Form  │
               └────────┬─────────┘
                        │
                     Axios
@@ -194,7 +282,15 @@ Since this project includes a `docker-compose.yml` file, you can spin up the bac
    ```
 
 4. **Open the app**
-   Once the containers are running, visit the frontend at `http://localhost:<port>` (see `frontend/README.md` for the configured port).
+   Once the containers are running, start the frontend, which runs outside Docker:
+
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+   Then visit `http://localhost:5173`.
 
 ---
 
