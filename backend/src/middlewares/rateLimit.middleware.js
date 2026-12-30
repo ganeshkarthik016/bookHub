@@ -45,6 +45,18 @@ export const uploadLimiter = rateLimit({
     }
 });
 
+// AI apps share a few IPs, so count requests per user
+export const mcpLimiter = rateLimit({
+    ...options,
+    windowMs: 60 * 1000,
+    max: 60,
+    keyGenerator: (req) => req.user._id.toString(),
+    message: {
+        success: false,
+        message: "Too many AI requests. Slow down."
+    }
+});
+
 export const interactionLimiter = rateLimit({
     ...options,
     windowMs: 60 * 1000,

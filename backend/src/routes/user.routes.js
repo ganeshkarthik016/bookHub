@@ -17,6 +17,7 @@ import {
     , createAndSendEmailVerificationOtp
     , verifyEmailOtp
 } from "../controllers/user.controller.js";
+import { getAiTokenStatus, generateAiToken, revokeAiToken } from "../controllers/aiToken.controller.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 import { validate } from "../middlewares/validate.middleware.js";
 import {
@@ -34,7 +35,8 @@ import {
     loginLimiter,
     registerLimiter,
     otpLimiter,
-    uploadLimiter
+    uploadLimiter,
+    interactionLimiter
 } from "../middlewares/rateLimit.middleware.js";
 import { uploadImage } from "../middlewares/multer.middleware.js";
 
@@ -75,6 +77,11 @@ router.route("/verify-email-otp").post(verifyJWT, validate(verifyEmailSchema), v
 router.route("/get-current-user").get(verifyJWT, getCurrentUser);
 router.route("/profile/:userName").get(verifyJWT, getUserProfile);
 router.route("/search").get(verifyJWT, searchUsers);
+
+router.route("/ai-token")
+    .get(verifyJWT, getAiTokenStatus)
+    .post(verifyJWT, interactionLimiter, generateAiToken)
+    .delete(verifyJWT, interactionLimiter, revokeAiToken);
 
 //delete
 router.route("/delete-account").delete(verifyJWT, validate(deleteAccountSchema), deleteUser);//same bug

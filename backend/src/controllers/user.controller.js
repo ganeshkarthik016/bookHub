@@ -218,6 +218,7 @@ const changePassword = asyncHandler(async (req, res) => {
     }
     user.password = newPassword;
     user.refreshToken = undefined;
+    user.aiToken = undefined;
     await user.save({ validateBeforeSave: false });
     const options = {
         httpOnly: true,
@@ -412,6 +413,7 @@ const verifyResetPasswordOtp = asyncHandler(async (req, res) => {
 
     user.password = newPassword;
     user.refreshToken = "";
+    user.aiToken = undefined;
     await user.save({ validateBeforeSave: false });
 
     await redisClient.del(redisKey);

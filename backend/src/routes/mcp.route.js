@@ -1,13 +1,13 @@
 import { Router } from "express";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { toNodeHandler } from "@modelcontextprotocol/node";
-import { verifyJWT } from "../middlewares/auth.middleware.js";
-import { interactionLimiter } from "../middlewares/rateLimit.middleware.js";
+import { verifyAiToken } from "../middlewares/aiToken.middleware.js";
+import { mcpLimiter } from "../middlewares/rateLimit.middleware.js";
 import { createMcpServer } from "../mcp/server.js";
 
 const router = Router();
 
-router.route("/").all(interactionLimiter, verifyJWT, (req, res) => {
+router.route("/").all(verifyAiToken, mcpLimiter, (req, res) => {
     const handler = createMcpHandler(() => createMcpServer(req.user));
     return toNodeHandler(handler)(req, res, req.body);
 });

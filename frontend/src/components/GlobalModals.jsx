@@ -6,7 +6,8 @@ import {
     ChangePasswordModal,
     EditProfileModal,
     DeleteAccountModal,
-    ResetPasswordModal
+    ResetPasswordModal,
+    AiTokenModal
 } from "./index.js"; 
 
 export default function GlobalModals() {
@@ -24,6 +25,7 @@ export default function GlobalModals() {
             <EditProfileModal currentUser={user} /> 
             <DeleteAccountModal />
             <ResetPasswordModal />
+            <AiTokenModal />
         </>
     );
 }
