@@ -21,11 +21,14 @@ const registerWrittenNoteTools = (server, user) => {
         {
             title: "Read written note",
             description:
-                "Read the full text of a note the user typed on BookHub. Get the writtenNoteId from search_notes or list_my_written_notes.",
-            inputSchema: z.object({ writtenNoteId: objectId }),
+                "Read a note the user typed on BookHub. Long notes come in parts: if nextPart is not null, call again with part set to nextPart. Get the writtenNoteId from search_notes or list_my_written_notes.",
+            inputSchema: z.object({
+                writtenNoteId: objectId,
+                part: z.number().int().min(1).default(1),
+            }),
             annotations: { readOnlyHint: true },
         },
-        async ({ writtenNoteId }) => reply(await readWrittenNote(user._id, writtenNoteId))
+        async ({ writtenNoteId, part }) => reply(await readWrittenNote(user._id, writtenNoteId, part))
     );
 };
 

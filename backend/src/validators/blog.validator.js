@@ -1,7 +1,10 @@
 import { z } from "zod";
 import { text, optionalText } from "./common.js";
 
-const content = z.string("Content is required").refine((value) => value.trim(), "Content is required");
+const content = z
+    .string("Content is required")
+    .max(100000, "Content can be at most 100,000 characters")
+    .refine((value) => value.trim(), "Content is required");
 
 const createBlogSchema = z.object({
     title: text("Title"),
