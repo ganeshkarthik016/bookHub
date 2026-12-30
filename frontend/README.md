@@ -1,6 +1,6 @@
 # 💻 BookHub — Frontend
 
-The React client for **BookHub**, built with Vite for a fast dev experience. It handles the user interface, global state management, form validation, rich-text note creation, and real-time updates over WebSockets.
+The React client for **BookHub**, built with Vite for a fast dev experience. It handles the user interface, global state management, note writing, and real-time updates over WebSockets.
 
 > Looking for the backend? See the [Backend README](../backend/README.md).
 > Looking for the project overview? See the [Root README](../README.md).
@@ -25,7 +25,6 @@ The React client for **BookHub**, built with Vite for a fast dev experience. It 
 | Routing            | React Router DOM    |
 | State Management   | Redux Toolkit (RTK) |
 | Styling            | Tailwind CSS        |
-| Forms & Validation | React Hook Form     |
 | API Communication  | Axios               |
 | Real-time          | Socket.IO Client    |
 
@@ -50,6 +49,9 @@ Unread count, notification inbox, read/delete actions, and live Socket.IO notifi
 
 **Written Notes**
 Owner-only content editing, background-generated PDFs, PDF status states, and generated-PDF viewing/downloading — without exposing the editable content to other users.
+
+**Connect Your AI**
+AI token generation and revoking in Settings, plus Ask, Summarize, and Quiz me buttons that open Claude with the question filled in.
 
 ---
 
@@ -102,15 +104,13 @@ Create a `.env` file in the root of the `frontend` directory. Vite requires clie
 ```env
 # .env
 VITE_API_URL=http://localhost:8000/api/v1
-VITE_SOCKET_URL=http://localhost:8000
-VITE_TINYMCE_API_KEY=your_tinymce_api_key_here
+VITE_SOCKET_IO_URL=http://localhost:8000
 ```
 
 | Variable               | Description                                                       |
 | ---------------------- | ----------------------------------------------------------------- |
 | `VITE_API_URL`         | Base URL of the backend REST API                                  |
-| `VITE_SOCKET_URL`      | Base URL of the Socket.IO server                                  |
-| `VITE_TINYMCE_API_KEY` | API key for the TinyMCE rich-text editor (used for written notes) |
+| `VITE_SOCKET_IO_URL`   | Base URL of the Socket.IO server                                  |
 
 ### 3. Run the Development Server
 
