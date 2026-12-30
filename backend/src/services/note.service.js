@@ -1,18 +1,11 @@
 import { Note } from "../models/note.model.js";
 import { NotePage } from "../models/notePage.model.js";
 import { apiError } from "../utils/apiError.js";
+import { getWords, getPreview } from "../utils/searchText.js";
 
 const MAX_PAGES = 10;
 
 const canRead = (userId) => ({ $or: [{ isPrivate: false }, { owner: userId }] });
-
-const getWords = (query) => query.match(/[\p{L}\p{M}\p{N}]+/gu) || [];
-
-const getPreview = (text, words) => {
-    const position = text.toLowerCase().search(words.join("|").toLowerCase());
-    const start = Math.max(position - 80, 0);
-    return text.slice(start, start + 240).replace(/\s+/g, " ").trim();
-};
 
 const searchNotes = async (userId, query, limit = 10) => {
     const words = getWords(query);

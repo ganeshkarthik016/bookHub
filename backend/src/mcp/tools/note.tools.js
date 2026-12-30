@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Note } from "../../models/note.model.js";
 import { searchNotes, readNote } from "../../services/note.service.js";
+import { searchWrittenNotes } from "../../services/writtenNote.service.js";
 import { objectId } from "../../validators/common.js";
 import { reply } from "../reply.js";
 
@@ -32,11 +33,17 @@ const registerNoteTools = (server, user) => {
         {
             title: "Search notes",
             description:
-                "Search BookHub notes by topic, including the text inside PDFs. Covers all public notes and the user's own private notes. Use 1 to 3 keywords, not a full sentence. Returns noteIds with matching page numbers, which can be opened with read_note.",
+                "Search BookHub notes by topic, including the text inside PDFs. Covers all public notes, the user's own private notes and the notes they typed on BookHub. Use 1 to 3 keywords, not a full sentence. Open results in notes with read_note, and results in writtenNotes with read_written_note.",
             inputSchema: z.object({ query: z.string().trim().min(2).max(100) }),
             annotations: { readOnlyHint: true },
         },
-        async ({ query }) => reply({ notes: await searchNotes(user._id, query) })
+        async ({ query }) => {
+            const [notes, writtenNotes] = await Promise.all([
+                searchNotes(user._id, query),
+                searchWrittenNotes(user._id, query),
+            ]);
+            return reply({ notes, writtenNotes });
+        }
     );
 
     server.registerTool(

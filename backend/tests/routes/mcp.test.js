@@ -37,7 +37,7 @@ test("AI token should work until it is revoked", { skip: !authTestAvailable() },
     const result = await listTools(token);
     await assertStatus(result, 200);
     const text = JSON.stringify(result.body);
-    for (const tool of ["list_my_notes", "search_notes", "read_note", "list_my_playlists", "get_playlist_notes"]) {
+    for (const tool of ["list_my_notes", "search_notes", "read_note", "list_my_written_notes", "read_written_note", "list_my_playlists", "get_playlist_notes"]) {
         assert.ok(text.includes(tool), `${tool} is missing`);
     }
 
