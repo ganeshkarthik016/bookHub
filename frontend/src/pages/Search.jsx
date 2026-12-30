@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { Loader2, Users, FileText, Search as SearchIcon } from "lucide-react";
 import { searchNotes } from "../services/note.service";
 import { searchUsersCall } from "../services/auth.service";
-import { NoteCard, UserCard, EmptyState, Input, Button } from "../components";
+import { NoteCard, UserCard, EmptyState, Input, Button, AskClaudeButton } from "../components";
 
 export default function Search() {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -66,6 +66,14 @@ export default function Search() {
                         <SearchIcon className="h-5 w-5" />
                     </Button>
                 </form>
+                {query.trim() && (
+                    <div className="mt-4">
+                        <AskClaudeButton
+                            key={query}
+                            question={`Search BookHub notes for "${query.trim()}", read the best matches and explain the topic simply. Mention the note and page numbers.`}
+                        />
+                    </div>
+                )}
             </div>
 
             {/* Tabs */}

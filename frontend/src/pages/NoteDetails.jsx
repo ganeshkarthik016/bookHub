@@ -5,7 +5,7 @@ import { Loader2, Download, BookmarkPlus, Eye, Calendar, Edit, Trash2 } from "lu
 import { getCurrentNote, downloadNote, updateNoteDetails, updateNoteFiles, deleteNote } from "../services/note.service";
 import { openModal } from "../store/slices/uiSlice";
 import { setCurrentNote } from "../store/slices/noteSlice"; 
-import { LikeButton, FollowButton, CommentSection, Button, EmptyState, SaveToPlaylistModal, PeopleModal } from "../components";
+import { LikeButton, FollowButton, CommentSection, Button, EmptyState, SaveToPlaylistModal, PeopleModal, AskClaudeButton } from "../components";
 
 export default function NoteDetails() {
     const { noteId } = useParams();
@@ -106,6 +106,7 @@ export default function NoteDetails() {
     }
 
     const isOwner = currentUser?._id === note.owner?._id;
+    const canAskAi = !["EMPTY", "FAILED"].includes(note.textStatus);
 
     return (
         <div className="mx-auto max-w-4xl pb-12">
@@ -155,6 +156,20 @@ export default function NoteDetails() {
                                 #{tag}
                             </span>
                         ))}
+                    </div>
+                )}
+
+                {/* the title is written by users, so only the id goes into the question */}
+                {canAskAi && (
+                    <div className="flex flex-wrap gap-3">
+                        <AskClaudeButton
+                            label="Summarize in Claude"
+                            question={`Open the BookHub note with id ${note._id} using read_note and summarize it simply. Mention page numbers.`}
+                        />
+                        <AskClaudeButton
+                            label="Quiz me in Claude"
+                            question={`Open the BookHub note with id ${note._id} using read_note and quiz me on it, one question at a time. Mention the page number after each answer.`}
+                        />
                     </div>
                 )}
 
