@@ -5,6 +5,7 @@ import { Loader2, UploadCloud } from "lucide-react";
 import { registerUser, loginUser } from "../services/auth.service";
 import { sendEmailVerificationOtp } from "../services/user.service";
 import { loginSuccess } from "../store/slices/authSlice";
+import { setVerification } from "../store/slices/uiSlice";
 import { Input, Button } from "../components";
 
 export default function Signup() {
@@ -61,8 +62,14 @@ export default function Signup() {
             });
 
             if (loginData) {
+                try {
+                    await sendEmailVerificationOtp();
+                    dispatch(setVerification({ codeSent: true }));
+                } catch (err) {
+                    // the account exists, so continue and let them ask for the code again
+                    dispatch(setVerification({ error: err.message }));
+                }
                 dispatch(loginSuccess(loginData));
-                await sendEmailVerificationOtp();
                 navigate("/verify-email");
             }
 
@@ -75,9 +82,9 @@ export default function Signup() {
 
     return (
         <div className="flex w-full flex-col items-center">
-            <div className="mb-6 text-center">
-                <h1 className="text-3xl font-bold text-gray-900">Create an Account</h1>
-                <p className="mt-2 text-sm text-gray-600">Join BookHub to share and find the best notes.</p>
+            <div className="mb-6 w-full">
+                <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Create an account</h1>
+                
             </div>
 
             <form onSubmit={handleSubmit} className="w-full space-y-4">
@@ -89,42 +96,43 @@ export default function Signup() {
 
                 {/* Profile Pic Upload */}
                 <div className="flex flex-col items-center justify-center gap-3 pb-2">
-                    <div className="relative h-20 w-20 overflow-hidden rounded-full border-2 border-gray-200 bg-gray-50">
+                    <div className="relative h-20 w-20 overflow-hidden rounded-full bg-gray-100">
                         {previewUrl ? (
                             <img src={previewUrl} alt="Preview" className="h-full w-full object-cover" />
                         ) : (
-                            <div className="flex h-full w-full items-center justify-center text-gray-400">
+                            <div className="flex h-full w-full items-center justify-center text-gray-500">
                                 <UploadCloud className="h-6 w-6" />
                             </div>
                         )}
                     </div>
-                    <label className="cursor-pointer text-sm font-medium text-blue-600 hover:text-blue-800">
-                        <span>Upload Avatar (Optional)</span>
-                        <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
+                    <label className="link cursor-pointer text-sm has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue-500">
+                        <span>Add a photo (optional)</span>
+                        <input type="file" accept="image/*" className="sr-only" onChange={handleImageChange} />
                     </label>
                 </div>
 
                 <Input
-                    label="Full Name *"
+                    label="Full name"
                     name="userFullName"
-                    placeholder="e.g., John Doe"
+                    autoComplete="name"
                     value={formData.userFullName}
                     onChange={handleChange}
                     required
                 />
 
                 <Input
-                    label="Username *"
+                    label="Username"
                     name="userName"
-                    placeholder="e.g., johndoe123"
+                    autoComplete="username"
                     value={formData.userName}
                     onChange={handleChange}
                     required
                 />
 
                 <Input
-                    label="Email Address *"
+                    label="Email address"
                     name="email"
+                    autoComplete="email"
                     type="email"
                     placeholder="you@example.com"
                     value={formData.email}
@@ -133,8 +141,11 @@ export default function Signup() {
                 />
 
                 <Input
-                    label="Password *"
+                    label="Password"
                     name="password"
+                    autoComplete="new-password"
+                    minLength={8}
+                    maxLength={64}
                     type="password"
                     placeholder="Minimum 8 characters"
                     value={formData.password}
@@ -142,13 +153,13 @@ export default function Signup() {
                     required
                 />
 
-                <Button type="submit" disabled={isLoading} className="w-full mt-6">
+                <Button type="submit" disabled={isLoading} className="mt-2 w-full">
                     {isLoading ? (
                         <span className="flex items-center justify-center gap-2">
-                            <Loader2 className="h-4 w-4 animate-spin" /> Creating Account...
+                            <Loader2 className="h-4 w-4 animate-spin" /> Creating account...
                         </span>
                     ) : (
-                        "Sign Up"
+                        "Create account"
                     )}
                 </Button>
             </form>

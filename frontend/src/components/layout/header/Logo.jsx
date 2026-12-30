@@ -1,20 +1,26 @@
-import { Link } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { Link, useLocation } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import { Menu } from "lucide-react";
-import { toggleSidebar } from "../../../store/slices/uiSlice";
+import { saveSidebarHidden, toggleSidebar } from "../../../store/slices/uiSlice";
+import { isFocusPage } from "../../../utils/layout.js";
 
 export default function Logo() {
     const dispatch = useDispatch();
+    const { pathname } = useLocation();
+    const { isSidebarHidden } = useSelector((state) => state.ui);
+
+    const handleMenu = () => {
+        const isDesktop = window.matchMedia("(min-width: 64rem)").matches;
+        if (isDesktop && !isFocusPage(pathname)) dispatch(saveSidebarHidden(!isSidebarHidden));
+        else dispatch(toggleSidebar());
+    };
 
     return (
-        <div className="flex items-center gap-4">
-            <button 
-                onClick={() => dispatch(toggleSidebar())}
-                className="rounded-md p-2 hover:bg-gray-100 lg:hidden"
-            >
-                <Menu className="h-6 w-6 text-gray-700" />
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <button type="button" onClick={handleMenu} aria-label="Menu" className="icon-button">
+                <Menu className="h-5 w-5" />
             </button>
-            <Link to="/" className="text-xl font-bold text-blue-600">
+            <Link to="/" className="rounded text-xl font-bold tracking-tight text-blue-700">
                 BookHub
             </Link>
         </div>

@@ -1,19 +1,19 @@
 import { useState, useEffect } from "react";
-import { useDispatch } from "react-redux";
-import { Loader2, Plus, FileText } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import { FileText, PenLine, Plus } from "lucide-react";
 import { getMyNotes } from "../services/note.service";
 import { openModal } from "../store/slices/uiSlice";
-import { NoteCard, EmptyState, Button } from "../components";
+import { Button, EmptyState, Loading, NoteCard, PageHeader } from "../components";
 
 export default function MyNotes() {
     const dispatch = useDispatch();
+    const { listVersion } = useSelector((state) => state.ui);
     const [notes, setNotes] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
 
     useEffect(() => {
         const fetchNotes = async () => {
-            setIsLoading(true);
             try {
                 const data = await getMyNotes({ page: 1, limit: 50 });
                 if (data?.notes) {
@@ -27,57 +27,38 @@ export default function MyNotes() {
         };
 
         fetchNotes();
-    }, []);
+    }, [listVersion]);
 
     return (
-        <div className="mx-auto w-full pb-12">
-            <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900">My Notes</h1>
-                    <p className="text-sm text-gray-500">Manage all the study materials you've uploaded.</p>
-                </div>
-                
-                <div className="flex gap-3">
-                    <Button 
-                        onClick={() => dispatch(openModal("WRITE_NOTE"))}
-                        bgColor="bg-white border border-gray-300" 
-                        textColor="text-gray-700 hover:bg-gray-50"
-                        className="flex items-center gap-2"
-                    >
-                        <FileText className="h-4 w-4" /> Write Note
-                    </Button>
-                    <Button 
-                        onClick={() => dispatch(openModal("UPLOAD_NOTE"))}
-                        className="flex items-center gap-2"
-                    >
-                        <Plus className="h-4 w-4" /> Upload PDF
-                    </Button>
-                </div>
-            </div>
+        <>
+            <PageHeader title="My notes">
+                <Button onClick={() => dispatch(openModal("WRITE_NOTE"))} bgColor="bg-white hover:bg-gray-200" textColor="text-gray-800">
+                    <PenLine className="h-4 w-4" /> Write note
+                </Button>
+                <Button onClick={() => dispatch(openModal("UPLOAD_NOTE"))}>
+                    <Plus className="h-4 w-4" /> Upload PDF
+                </Button>
+            </PageHeader>
 
             {error ? (
-                <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-center text-red-600">
-                    {error}
-                </div>
+                <p className="notice notice-error">{error}</p>
             ) : isLoading ? (
-                <div className="flex min-h-[40vh] items-center justify-center">
-                    <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-                </div>
+                <Loading />
             ) : notes.length === 0 ? (
                 <EmptyState 
                     icon={FileText}
-                    title="No Notes Uploaded" 
-                    description="You haven't uploaded or written any notes yet. Start sharing your knowledge!"
-                    actionText="Upload Your First Note"
+                    title="No notes uploaded"
+                    description="Upload a PDF to keep it here and share it with others."
+                    actionText="Upload PDF"
                     onAction={() => dispatch(openModal("UPLOAD_NOTE"))}
                 />
             ) : (
-                <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="card-grid">
                     {notes.map((note) => (
                         <NoteCard key={note._id} note={note} />
                     ))}
                 </div>
             )}
-        </div>
+        </>
     );
 }

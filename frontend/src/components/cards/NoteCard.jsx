@@ -1,80 +1,73 @@
-import { Heart, Eye, Download } from "lucide-react";
+import { Heart, Eye, Download, Lock } from "lucide-react";
 import { Link } from "react-router-dom";
+import Avatar from "../ui/Avatar.jsx";
+import Highlight from "../ui/Highlight.jsx";
+import { plural } from "../../utils/format.js";
 
-export default function NoteCard({ note }) {
-    // Fallback image if the user didn't upload a cover
-    const coverUrl = note?.coverImage?.url || "https://via.placeholder.com/600x400?text=No+Cover+Image";
+const covers = ["bg-blue-700", "bg-blue-800", "bg-blue-900", "bg-blue-600"];
+
+const pickCover = (id = "") => covers[parseInt(id.slice(-2), 16) % covers.length] || covers[0];
+
+export default function NoteCard({ note, query }) {
+    const hasCover = Boolean(note.coverImage?.url);
+    const stats = [
+        [Heart, note.likesCount, "like"],
+        [Eye, note.views, "view"],
+        [Download, note.downloads, "download"],
+    ];
 
     return (
-        <div className="flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-200 hover:shadow-md">
-            {/* Cover Image */}
-            <Link to={`/notes/${note._id}`} className="relative h-48 w-full overflow-hidden bg-gray-100">
-                <img 
-                    src={coverUrl} 
-                    alt={note.title} 
-                    className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
-                />
+        <article className="surface flex min-w-0 flex-col overflow-hidden">
+            <Link to={`/notes/${note._id}`} className="group relative block aspect-[16/9] -outline-offset-4">
+                {hasCover ? (
+                    <img src={note.coverImage.url} alt="" loading="lazy" className="h-full w-full bg-gray-200 object-cover" />
+                ) : (
+                    <span className={`flex h-full items-end p-4 ${pickCover(note._id)}`}>
+                        <span className="line-clamp-3 text-xl leading-tight font-bold wrap-anywhere text-white group-hover:underline"><Highlight text={note.title} query={query} /></span>
+                    </span>
+                )}
                 {note.isPrivate && (
-                    <span className="absolute right-2 top-2 rounded bg-black/70 px-2 py-1 text-xs font-semibold text-white">
-                        Private
+                    <span className="absolute top-3 right-3 flex items-center gap-1 rounded-md bg-white px-2 py-1 text-xs font-semibold text-gray-800">
+                        <Lock className="h-3 w-3" /> Private
                     </span>
                 )}
             </Link>
 
-            {/* Content Container */}
-            <div className="flex flex-1 flex-col p-4">
-                {/* Title & Description */}
-                <Link to={`/notes/${note._id}`}>
-                    <h3 className="line-clamp-1 text-lg font-bold text-gray-900 hover:text-blue-600">
-                        {note.title}
+            <div className="flex flex-1 flex-col gap-3 p-4">
+                {hasCover && (
+                    <h3 className="line-clamp-2 leading-snug font-bold text-gray-900">
+                        <Link to={`/notes/${note._id}`} className="rounded hover:text-blue-700">
+                            <Highlight text={note.title} query={query} />
+                        </Link>
                     </h3>
-                </Link>
-                <p className="mt-1 line-clamp-2 text-sm text-gray-600">
-                    {note.description || "No description provided."}
-                </p>
-
-                {/* Tags */}
+                )}
+                {note.description && (
+                    <p className="line-clamp-2 text-sm text-gray-600"><Highlight text={note.description} query={query} /></p>
+                )}
                 {note.tags?.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                        {note.tags.slice(0, 3).map((tag, index) => (
-                            <span key={index} className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-600">
-                                #{tag}
-                            </span>
-                        ))}
-                    </div>
+                    <p className="line-clamp-1 text-sm text-gray-600">{note.tags.slice(0, 3).map((tag) => `#${tag}`).join(" ")}</p>
                 )}
 
-                {/* Footer: Author and Stats */}
-                <div className="mt-auto pt-4 flex items-center justify-between border-t border-gray-100">
-                    {/* Owner Info (if populated) */}
-                    <Link to={`/profile/${note.owner?.userName}`} className="flex items-center gap-2 hover:opacity-80">
-                        <img 
-                            src={note.owner?.profilePic?.url || "https://via.placeholder.com/32"} 
-                            alt={note.owner?.userName}
-                            className="h-6 w-6 rounded-full object-cover border border-gray-200"
-                        />
-                        <span className="text-sm font-medium text-gray-700">
-                            {note.owner?.userName || "Unknown"}
-                        </span>
-                    </Link>
-
-                    {/* Engagement Stats */}
-                    <div className="flex items-center gap-3 text-xs text-gray-500">
-                        <div className="flex items-center gap-1">
-                            <Heart className="h-4 w-4" />
-                            <span>{note.likesCount || 0}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                            <Eye className="h-4 w-4" />
-                            <span>{note.views || 0}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                            <Download className="h-4 w-4" />
-                            <span>{note.downloads || 0}</span>
-                        </div>
-                    </div>
+                <div className="mt-auto flex items-center justify-between gap-3">
+                    {note.owner?.userName ? (
+                        <Link to={`/profile/${note.owner.userName}`} className="flex min-w-0 items-center gap-2 rounded text-sm font-medium text-gray-700 hover:text-blue-700">
+                            <Avatar user={note.owner} size="xs" />
+                            <span className="truncate">{note.owner.userName}</span>
+                        </Link>
+                    ) : (
+                        <span />
+                    )}
+                    <ul className="flex shrink-0 items-center gap-3 text-sm text-gray-600 tabular-nums">
+                        {stats.map(([Icon, count, word]) => (
+                            <li key={word} title={plural(count, word)} className="flex items-center gap-1">
+                                <Icon className="h-4 w-4" aria-hidden="true" />
+                                <span aria-hidden="true">{count || 0}</span>
+                                <span className="sr-only">{plural(count, word)}</span>
+                            </li>
+                        ))}
+                    </ul>
                 </div>
             </div>
-        </div>
+        </article>
     );
 }

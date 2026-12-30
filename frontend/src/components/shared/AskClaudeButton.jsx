@@ -17,14 +17,14 @@ export default function AskClaudeButton({ question, label = "Ask in Claude" }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={handleClick}
-                className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-100"
+                className="inline-flex items-center gap-2 rounded-lg bg-blue-100 px-4 py-2 font-semibold whitespace-nowrap text-blue-800 hover:bg-blue-200"
             >
                 <Sparkles className="h-4 w-4" /> {label}
             </a>
             {clicked && (
-                <p className="text-xs text-gray-500">
+                <p className="text-sm text-gray-600">
                     Question copied, so you can paste it if the box is empty. First time?{" "}
-                    <Link to="/settings" className="font-medium text-blue-600 hover:underline">Connect your AI</Link>
+                    <Link to="/settings" className="link">Connect your AI</Link>
                 </p>
             )}
         </div>

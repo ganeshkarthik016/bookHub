@@ -47,9 +47,8 @@ export default function Login() {
 
     return (
         <div className="flex w-full flex-col items-center">
-            <div className="mb-8 text-center">
-                <h1 className="text-3xl font-bold text-gray-900">Welcome Back</h1>
-                <p className="mt-2 text-sm text-gray-600">Please enter your details to sign in.</p>
+            <div className="mb-6 w-full">
+                <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Log in</h1>
             </div>
 
             <form onSubmit={handleSubmit} className="w-full space-y-5">
@@ -60,9 +59,9 @@ export default function Login() {
                 )}
 
                 <Input
-                    label="Username or Email"
+                    label="Username or email"
                     name="identifier"
-                    placeholder="Enter your username or email"
+                    autoComplete="username"
                     value={formData.identifier}
                     onChange={handleChange}
                 />
@@ -72,7 +71,7 @@ export default function Login() {
                         label="Password"
                         name="password"
                         type="password"
-                        placeholder="••••••••"
+                        autoComplete="current-password"
                         value={formData.password}
                         onChange={handleChange}
                     />
@@ -80,7 +79,7 @@ export default function Login() {
                         <button 
                             type="button" 
                             onClick={() => dispatch(openModal("RESET_PASSWORD"))}
-                            className="text-xs font-medium text-blue-600 hover:underline"
+                            className="link text-sm"
                         >
                             Forgot password?
                         </button>
@@ -90,10 +89,10 @@ export default function Login() {
                 <Button type="submit" disabled={isLoading} className="w-full">
                     {isLoading ? (
                         <span className="flex items-center justify-center gap-2">
-                            <Loader2 className="h-4 w-4 animate-spin" /> Signing In...
+                            <Loader2 className="h-4 w-4 animate-spin" /> Logging in...
                         </span>
                     ) : (
-                        "Sign In"
+                        "Log in"
                     )}
                 </Button>
             </form>

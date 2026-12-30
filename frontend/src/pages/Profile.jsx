@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
-import { Loader2, FileText, ListMusic, Calendar } from "lucide-react";
+import { FileText, ListMusic } from "lucide-react";
 import { getUserProfile } from "../services/user.service";
 import { getUserNotes } from "../services/note.service";
 import { getUserPlaylists } from "../services/playlist.service";
 import { openModal } from "../store/slices/uiSlice";
-import { NoteCard, PlaylistCard, FollowButton, EmptyState, Button, PeopleModal } from "../components";
+import { Avatar, Button, EmptyState, FollowButton, Loading, NoteCard, PeopleModal, PlaylistCard, Tabs } from "../components";
+import { formatDate, startsWithQuote } from "../utils/format";
 
 export default function Profile() {
     const { userName } = useParams();
@@ -55,135 +56,79 @@ export default function Profile() {
 
     if (isLoading) {
         return (
-            <div className="flex h-[70vh] items-center justify-center">
-                <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
-            </div>
+            <Loading />
         );
     }
 
     if (error || !profile) {
         return (
-            <div className="mt-10">
+            <div>
                 <EmptyState 
-                    title="Profile Not Found" 
+                    title="Profile not found" 
                     description={error || "The user you are looking for doesn't exist."} 
                 />
             </div>
         );
     }
 
-    return (
-        <div className="mx-auto w-full max-w-5xl pb-12">
-            {/* --- PROFILE HEADER --- */}
-            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-                {/* Cover Banner (Static color for now, could be dynamic later) */}
-                <div className="h-32 w-full bg-gradient-to-r from-blue-400 to-blue-600 sm:h-48"></div>
-                
-                <div className="px-4 pb-6 sm:px-8">
-                    <div className="relative flex justify-between">
-                        {/* Avatar (Overlapping the banner) */}
-                        <div className="-mt-12 sm:-mt-16">
-                            <img 
-                                src={profile.profilePic?.url || "https://via.placeholder.com/150"} 
-                                alt={profile.userName}
-                                className="h-24 w-24 rounded-full border-4 border-white object-cover shadow-sm sm:h-32 sm:w-32"
-                            />
-                        </div>
+    const tabs = [
+        { id: "notes", name: "Notes", icon: FileText, count: notes.length },
+        { id: "playlists", name: "Playlists", icon: ListMusic, count: playlists.length },
+    ];
 
-                        {/* Action Button (Edit Profile OR Follow) */}
-                        <div className="mt-4">
+    return (
+        <>
+            <div className="surface overflow-hidden">
+                <div className="banner h-24 sm:h-32" />
+                <div className="px-5 pb-6 sm:px-8">
+                    <div className="flex flex-wrap items-end justify-between gap-3">
+                        <Avatar user={profile} size="lg" className="-mt-12 ring-4 ring-white" />
+                        <div className="pt-3">
                             {isOwnProfile ? (
-                                <div className="flex gap-2">
-                                    <Button 
-                                        bgColor="bg-gray-100" 
-                                        textColor="text-gray-800" 
-                                        onClick={() => dispatch(openModal("EDIT_PROFILE"))}
-                                    >
-                                        Edit Profile
-                                    </Button>
-                                    {/* Trigger for the dangerous delete modal */}
-                                    <Button 
-                                        bgColor="bg-red-50 hover:bg-red-100" 
-                                        textColor="text-red-600" 
-                                        onClick={() => dispatch(openModal("DELETE_ACCOUNT"))}
-                                    >
-                                        Delete
-                                    </Button>
-                                </div>
+                                <Button bgColor="bg-gray-100 hover:bg-gray-200" textColor="text-gray-800" onClick={() => dispatch(openModal("EDIT_PROFILE"))}>
+                                    Edit profile
+                                </Button>
                             ) : (
                                 <FollowButton userId={profile._id} initialIsFollowing={profile.isFollowing} />
                             )}
                         </div>
                     </div>
 
-                    {/* User Info */}
-                    <div className="mt-4">
-                        <h1 className="text-2xl font-bold text-gray-900">
-                            {profile.userFullName || profile.userName}
-                        </h1>
-                        <p className="text-sm font-medium text-gray-500">@{profile.userName}</p>
-                        
-                        {profile.bio && (
-                            <p className="mt-3 max-w-2xl text-sm text-gray-700 whitespace-pre-wrap">
-                                {profile.bio}
-                            </p>
-                        )}
-
-                        {/* Stats */}
-                        <div className="mt-4 flex flex-wrap gap-4 text-sm text-gray-600">
-                            <button onClick={() => setPeopleModal("followers")} className="flex items-center gap-1 hover:text-blue-600">
-                                <span className="font-bold text-gray-900">{profile.followersCount}</span> Followers
-                            </button>
-                            <button onClick={() => setPeopleModal("following")} className="flex items-center gap-1 hover:text-blue-600">
-                                <span className="font-bold text-gray-900">{profile.followingCount}</span> Following
-                            </button>
-                            <div className="flex items-center gap-1">
-                                <Calendar className="h-4 w-4 text-gray-400" />
-                                Joined {new Date(profile.createdAt).toLocaleDateString()}
-                            </div>
-                        </div>
+                    <h1 className="mt-4 text-2xl font-bold text-gray-900">{profile.userFullName || profile.userName}</h1>
+                    <p className="wrap-anywhere text-gray-600">@{profile.userName}</p>
+                    {profile.bio && (
+                        <p className={`mt-3 max-w-prose whitespace-pre-wrap wrap-anywhere text-gray-800 ${startsWithQuote(profile.bio) ? "hang-quote" : ""}`}>{profile.bio}</p>
+                    )}
+                    <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-gray-600">
+                        <button type="button" onClick={() => setPeopleModal("followers")} className="rounded hover:text-blue-700">
+                            <span className="font-bold text-gray-900">{profile.followersCount}</span> {profile.followersCount === 1 ? "follower" : "followers"}
+                        </button>
+                        <button type="button" onClick={() => setPeopleModal("following")} className="rounded hover:text-blue-700">
+                            <span className="font-bold text-gray-900">{profile.followingCount}</span> following
+                        </button>
+                        <span>Joined {formatDate(profile.createdAt)}</span>
                     </div>
                 </div>
             </div>
 
-            {/* --- CONTENT TABS --- */}
-            <div className="mt-6 flex gap-6 border-b border-gray-200">
-                <button
-                    onClick={() => setActiveTab("notes")}
-                    className={`flex items-center gap-2 border-b-2 pb-3 px-1 text-sm font-medium transition-colors ${
-                        activeTab === "notes" 
-                            ? "border-blue-600 text-blue-600" 
-                            : "border-transparent text-gray-500 hover:text-gray-700"
-                    }`}
-                >
-                    <FileText className="h-4 w-4" /> Notes ({notes.length})
-                </button>
-                <button
-                    onClick={() => setActiveTab("playlists")}
-                    className={`flex items-center gap-2 border-b-2 pb-3 px-1 text-sm font-medium transition-colors ${
-                        activeTab === "playlists" 
-                            ? "border-blue-600 text-blue-600" 
-                            : "border-transparent text-gray-500 hover:text-gray-700"
-                    }`}
-                >
-                    <ListMusic className="h-4 w-4" /> Playlists ({playlists.length})
-                </button>
+            <div className="mt-6">
+                <Tabs label="Profile" tabs={tabs} active={activeTab} onChange={setActiveTab} />
             </div>
 
             {/* --- TAB CONTENT --- */}
             <div className="mt-6">
                 {activeTab === "notes" && (
                     notes.length > 0 ? (
-                        <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2">
+                        <div className="card-grid">
                             {notes.map((note) => (
                                 <NoteCard key={note._id} note={note} />
                             ))}
                         </div>
                     ) : (
                         <EmptyState 
-                            title="No Notes" 
+                            title="No notes" 
                             description={isOwnProfile ? "You haven't uploaded any public notes yet." : "This user has no public notes."} 
-                            actionText={isOwnProfile ? "Upload Note" : null}
+                            actionText={isOwnProfile ? "Upload PDF" : null}
                             onAction={() => dispatch(openModal("UPLOAD_NOTE"))}
                         />
                     )
@@ -191,22 +136,22 @@ export default function Profile() {
 
                 {activeTab === "playlists" && (
                     playlists.length > 0 ? (
-                        <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                        <div className="card-grid">
                             {playlists.map((playlist) => (
                                 <PlaylistCard key={playlist._id} playlist={playlist} />
                             ))}
                         </div>
                     ) : (
                         <EmptyState 
-                            title="No Playlists" 
+                            title="No playlists" 
                             description={isOwnProfile ? "You haven't created any public playlists." : "This user has no public playlists."} 
-                            actionText={isOwnProfile ? "Create Playlist" : null}
+                            actionText={isOwnProfile ? "Create playlist" : null}
                             onAction={() => dispatch(openModal("CREATE_PLAYLIST"))}
                         />
                     )
                 )}
             </div>
             <PeopleModal isOpen={!!peopleModal} onClose={() => setPeopleModal(null)} mode={peopleModal} userId={profile._id} />
-        </div>
+        </>
     );
 }

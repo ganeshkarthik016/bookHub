@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Bell, CheckCheck } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Bell } from "lucide-react";
 import { useSocket } from "../../../context/SocketContext";
 import { 
     getUnreadNotifications, 
@@ -17,6 +18,7 @@ import {
     removeNotification,
     addNotification
 } from "../../../store/slices/notificationSlice";
+import useClickOutside from "../../../hooks/useClickOutside.js";
 import NotificationCard from "../../cards/NotificationCard";
 
 export default function NotificationDropdown() {
@@ -61,15 +63,7 @@ export default function NotificationDropdown() {
         getUnreadCount().then((data) => dispatch(setUnreadCount(data?.count || 0))).catch(() => {});
     }, [dispatch]);
 
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-                setIsOpen(false);
-            }
-        };
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, []);
+    useClickOutside(dropdownRef, () => setIsOpen(false));
 
     const handleMarkAsRead = async (notificationId) => {
         dispatch(markNotificationRead(notificationId));
@@ -100,59 +94,50 @@ export default function NotificationDropdown() {
     };
 
     return (
-        <div className="relative mr-2 flex items-center" ref={dropdownRef}>
-            <button 
+        <div className="relative" ref={dropdownRef}>
+            <button
+                type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-gray-100 focus:outline-none"
+                aria-expanded={isOpen}
+                aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} new` : "Notifications"}
+                className="icon-button relative"
             >
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 && (
-                    <span className="absolute right-2 top-2 flex h-2.5 w-2.5 items-center justify-center rounded-full bg-red-500 ring-2 ring-white"></span>
+                    <span className="absolute top-0 right-0 min-w-5 rounded-full bg-blue-700 px-1 text-center text-xs leading-5 font-bold text-white tabular-nums">
+                        {unreadCount > 99 ? "99+" : unreadCount}
+                    </span>
                 )}
             </button>
 
             {isOpen && (
-                <div className="absolute right-0 top-12 z-50 w-80 sm:w-96 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl">
-                    {/* Dropdown Header */}
-                    <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50 px-4 py-3">
-                        <h3 className="font-bold text-gray-900">Notifications</h3>
-                        <button 
-                            onClick={handleMarkAllAsRead}
-                            disabled={unreadCount === 0}
-                            className="flex items-center text-xs font-semibold text-blue-600 hover:text-blue-800 disabled:text-gray-400"
-                        >
-                            <CheckCheck className="mr-1 h-3 w-3" />
-                            Mark all read
+                <div className="animate-pop fixed inset-x-3 top-16 z-50 rounded-xl bg-white shadow-lg sm:absolute sm:inset-x-auto sm:top-12 sm:right-0 sm:w-96">
+                    <div className="flex items-center justify-between gap-4 px-4 pt-4 pb-2">
+                        <h2 className="font-bold text-gray-900">Notifications</h2>
+                        <button type="button" onClick={handleMarkAllAsRead} disabled={unreadCount === 0} className="link text-sm">
+                            Mark all as read
                         </button>
                     </div>
 
-                    {/* Dropdown Body */}
-                    <div className="max-h-[60vh] overflow-y-auto p-2">
+                    <div className="max-h-[60svh] space-y-1 overflow-y-auto overscroll-contain px-2">
                         {isLoading ? (
-                            <div className="py-8 text-center text-sm text-gray-500">Loading...</div>
+                            <p className="py-8 text-center text-gray-600">Loading...</p>
                         ) : notifications.length > 0 ? (
-                            <div className="flex flex-col gap-1">
-                                {notifications.map((notification) => (
-                                    <NotificationCard 
-                                        key={notification._id} 
-                                        notification={notification} 
-                                        onMarkAsRead={handleMarkAsRead}
-                                        onDelete={handleDelete}
-                                    />
-                                ))}
-                            </div>
+                            notifications.map((notification) => (
+                                <NotificationCard
+                                    key={notification._id}
+                                    notification={notification}
+                                    onMarkAsRead={handleMarkAsRead}
+                                    onDelete={handleDelete}
+                                />
+                            ))
                         ) : (
-                            <div className="py-8 text-center text-sm text-gray-500">
-                                You're all caught up!
-                            </div>
+                            <p className="py-8 text-center text-gray-600">You&apos;re all caught up.</p>
                         )}
                     </div>
-                    
-                    {/* Footer link to full Inbox */}
-                    <div className="border-t border-gray-100 bg-gray-50 p-2 text-center">
-                        <a href="/inbox" className="text-xs font-semibold text-blue-600 hover:underline">
-                            View all in Inbox
-                        </a>
+
+                    <div className="p-3 text-center">
+                        <Link to="/inbox" onClick={() => setIsOpen(false)} className="link text-sm">Open inbox</Link>
                     </div>
                 </div>
             )}

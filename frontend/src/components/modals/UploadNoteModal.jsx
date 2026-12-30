@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { closeModal } from "../../store/slices/uiSlice.js";
+import { closeModal, refreshLists } from "../../store/slices/uiSlice.js";
 import { addNoteToTop } from "../../store/slices/noteSlice.js";
 import { UploadCloud, Loader2 } from "lucide-react";
 import Modal from "../ui/Modal.jsx";
@@ -53,6 +53,7 @@ export default function UploadNoteModal() {
             setIsPrivate(false);
             setPdfFile(null);
             setCoverImage(null);
+            dispatch(refreshLists());
             dispatch(closeModal());
             
         } catch (err) {
@@ -67,48 +68,48 @@ export default function UploadNoteModal() {
         <Modal 
             isOpen={isOpen} 
             onClose={() => dispatch(closeModal())} 
-            title="Upload Note PDF"
+            title="Upload a PDF"
             maxWidth="max-w-xl"
         >
             <form onSubmit={handleUpload} className="flex flex-col gap-4">
                 {error && (
-                    <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600 border border-red-100">
+                    <div className="notice notice-error">
                         {error}
                     </div>
                 )}
 
                 <Input
-                    label="Title *"
-                    placeholder="e.g., Operating Systems Chapter 1"
+                    label="Title"
+                    placeholder="Operating systems, chapter 1"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                 />
 
                 <Input
                     label="Description"
-                    placeholder="Brief summary of this note..."
+                    placeholder="What does it cover?"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                 />
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div className="flex flex-col">
-                        <label className="mb-1 text-sm font-medium text-gray-700">PDF File *</label>
+                        <label className="mb-1 text-sm font-semibold text-gray-700">PDF file</label>
                         <input
                             type="file"
                             accept="application/pdf"
                             onChange={(e) => setPdfFile(e.target.files[0])}
-                            className="w-full text-sm text-gray-500 file:mr-4 file:rounded-full file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-blue-100"
+                            className="w-full text-sm text-gray-600 file:mr-4 file:rounded-lg file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-blue-100"
                         />
                     </div>
 
                     <div className="flex flex-col">
-                        <label className="mb-1 text-sm font-medium text-gray-700">Cover Image (Optional)</label>
+                        <label className="mb-1 text-sm font-semibold text-gray-700">Cover image (optional)</label>
                         <input
                             type="file"
                             accept="image/*"
                             onChange={(e) => setCoverImage(e.target.files[0])}
-                            className="w-full text-sm text-gray-500 file:mr-4 file:rounded-full file:border-0 file:bg-gray-100 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-gray-700 hover:file:bg-gray-200"
+                            className="w-full text-sm text-gray-600 file:mr-4 file:rounded-lg file:border-0 file:bg-gray-100 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-gray-700 hover:file:bg-gray-200"
                         />
                     </div>
                 </div>
@@ -119,17 +120,17 @@ export default function UploadNoteModal() {
                         id="uploadPrivate"
                         checked={isPrivate}
                         onChange={(e) => setIsPrivate(e.target.checked)}
-                        className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        className="h-4 w-4"
                     />
-                    <label htmlFor="uploadPrivate" className="text-sm font-medium text-gray-700">
+                    <label htmlFor="uploadPrivate" className="text-sm font-semibold text-gray-700">
                         Make this note private
                     </label>
                 </div>
 
-                <div className="mt-4 flex justify-end gap-3 border-t border-gray-100 pt-4">
+                <div className="mt-4 flex justify-end gap-3">
                     <Button 
-                        bgColor="bg-gray-100" 
-                        textColor="text-gray-700"
+                        bgColor="bg-gray-100 hover:bg-gray-200" 
+                        textColor="text-gray-800"
                         onClick={() => dispatch(closeModal())}
                         disabled={isUploading}
                     >
@@ -148,7 +149,7 @@ export default function UploadNoteModal() {
                         ) : (
                             <>
                                 <UploadCloud className="h-4 w-4" />
-                                Upload Note
+                                Upload
                             </>
                         )}
                     </Button>

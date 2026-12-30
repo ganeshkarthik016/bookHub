@@ -27,7 +27,7 @@ export default function EditProfileModal({ currentUser }) {
             // eslint-disable-next-line react-hooks/set-state-in-effect
             setUserFullName(currentUser.userFullName || "");
             setBio(currentUser.bio || "");
-            setPreviewUrl(currentUser.profilePic?.url || "https://via.placeholder.com/100");
+            setPreviewUrl(currentUser.profilePic?.url || "");
         }
     }, [currentUser, isOpen]);
 
@@ -71,33 +71,33 @@ export default function EditProfileModal({ currentUser }) {
 
 
     return (
-        <Modal isOpen={isOpen} onClose={() => { setError(""); setSuccess(""); dispatch(closeModal()); }} title="Edit Profile" maxWidth="max-w-lg">
+        <Modal isOpen={isOpen} onClose={() => { setError(""); setSuccess(""); dispatch(closeModal()); }} title="Edit profile" maxWidth="max-w-lg">
             <div className="flex flex-col gap-8">
-                {error && <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600 border border-red-100">{error}</div>}
-                {success && <div className="rounded-lg bg-green-50 p-3 text-sm text-green-700 border border-green-100">{success}</div>}
-                <form onSubmit={handlePicSubmit} className="flex flex-col items-center gap-4 rounded-xl border border-gray-200 bg-gray-50 p-6">
+                {error && <div className="notice notice-error">{error}</div>}
+                {success && <div className="notice notice-success">{success}</div>}
+                <form onSubmit={handlePicSubmit} className="flex flex-col items-center gap-4 rounded-xl bg-gray-100 p-5">
                     <div className="relative h-24 w-24 overflow-hidden rounded-full border-4 border-white shadow-md">
                         <img src={previewUrl} alt="Preview" className="h-full w-full object-cover" />
                         <label className="absolute bottom-0 left-0 right-0 flex cursor-pointer items-center justify-center bg-black/50 py-1 text-white hover:bg-black/70 transition-colors">
                             <Camera className="h-4 w-4" />
-                            <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
+                            <input type="file" accept="image/*" className="sr-only" onChange={handleImageChange} />
                         </label>
                     </div>
                     {profilePic && (
                         <Button type="submit" disabled={isUpdatingPic} className="flex items-center gap-2 text-sm">
-                            {isUpdatingPic ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save Picture
+                            {isUpdatingPic ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save picture
                         </Button>
                     )}
                 </form>
                 <form onSubmit={handleInfoSubmit} className="flex flex-col gap-4">
-                    <Input label="Full Name" placeholder="e.g., John Doe" value={userFullName} onChange={(e) => setUserFullName(e.target.value)} />
+                    <Input label="Full name" value={userFullName} onChange={(e) => setUserFullName(e.target.value)} />
                     <div className="flex flex-col gap-1">
-                        <label className="text-sm font-medium text-gray-700">Bio</label>
-                        <textarea value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Tell us about yourself..." rows="3" className="w-full resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" />
+                        <label className="text-sm font-semibold text-gray-700">Bio</label>
+                        <textarea value={bio} onChange={(e) => setBio(e.target.value)} rows="3" className="field resize-none" />
                     </div>
-                    <div className="mt-2 flex justify-end gap-3 border-t border-gray-100 pt-4">
-                        <Button type="button" bgColor="bg-gray-100" textColor="text-gray-700" onClick={() => dispatch(closeModal())}>Cancel</Button>
-                        <Button type="submit" disabled={isUpdatingInfo || (!userFullName.trim() && !bio.trim())}>{isUpdatingInfo ? "Saving..." : "Save Details"}</Button>
+                    <div className="mt-2 flex justify-end gap-3">
+                        <Button type="button" bgColor="bg-gray-100 hover:bg-gray-200" textColor="text-gray-800" onClick={() => dispatch(closeModal())}>Cancel</Button>
+                        <Button type="submit" disabled={isUpdatingInfo || (!userFullName.trim() && !bio.trim())}>{isUpdatingInfo ? "Saving..." : "Save details"}</Button>
                     </div>
                 </form>
             </div>
