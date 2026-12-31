@@ -1,11 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Sparkles } from "lucide-react";
+import useRequireLogin from "../../hooks/useRequireLogin";
 
 export default function AskClaudeButton({ question, label = "Ask in Claude" }) {
     const [clicked, setClicked] = useState(false);
 
-    const handleClick = () => {
+    const requireLogin = useRequireLogin();
+
+    const handleClick = (e) => {
+        if (!requireLogin("ask your AI")) return e.preventDefault();
         navigator.clipboard?.writeText(question).catch(() => {});
         setClicked(true);
     };
