@@ -14,7 +14,7 @@ export const addComment = async (noteId, text) => {
 
 export const getNoteComments = async (noteId, page = 1) => {
     try {
-        const response = await api.get(`/comments/get-comments/${noteId}?page=${page}`); //[cite: 37]
+        const response = await api.get(`/comments/get-comments/${noteId}?page=${page}`, { allowGuest: true }); //[cite: 37]
         return response.data.data;
     } catch (error) { handleError(error); }
 };

@@ -46,7 +46,7 @@ const updateNoteFiles = async (noteId, formData) => {
 
 const getCurrentNote = async (noteId) => {
     try {
-        const response = await api.get(`/notes/get-current-note/${noteId}`);
+        const response = await api.get(`/notes/get-current-note/${noteId}`, { allowGuest: true });
         return response.data.data;
     } catch (error) {
         handleError(error);
