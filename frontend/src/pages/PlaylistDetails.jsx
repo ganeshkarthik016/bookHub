@@ -26,7 +26,7 @@ export default function PlaylistDetails() {
         const load = async () => {
             setIsLoading(true); setError("");
             try {
-                const [data, itemData, members] = await Promise.all([getPlaylist(playlistId), getPlaylistItems(playlistId), getPlaylistMembers(playlistId)]);
+                const [data, itemData, members] = await Promise.all([getPlaylist(playlistId), getPlaylistItems(playlistId), currentUser?._id ? getPlaylistMembers(playlistId) : []]);
                 setPlaylist(data); setItems((itemData || []).filter((item) => item.note));
                 setDraft({ name: data.name, shortNotes: data.shortNotes || "", isPrivate: data.isPrivate });
                 setMemberRole(members?.find((member) => member.user?._id === currentUser?._id)?.role || null);
