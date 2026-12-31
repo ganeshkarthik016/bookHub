@@ -28,7 +28,7 @@ function AuthLayout({ authentication = true }) {
                 <div className="surface w-full max-w-md p-6 sm:p-8">
                     <Outlet />
                 </div>
-                <Link to="/" className="group mt-4 inline-flex items-center gap-2 rounded-lg px-4 py-2 font-semibold whitespace-nowrap text-blue-700 hover:bg-blue-100">
+                <Link to="/guest" className="group mt-4 inline-flex items-center gap-2 rounded-lg px-4 py-2 font-semibold whitespace-nowrap text-blue-700 hover:bg-blue-100">
                     Continue as guest
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>

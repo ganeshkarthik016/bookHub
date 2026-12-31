@@ -8,7 +8,7 @@ import NotificationDropdown from "./NotificationDropdown.jsx";
 
 function GuestLinks() {
     const { pathname, search } = useLocation();
-    const state = { from: pathname + search };
+    const state = { from: pathname === "/guest" ? "/" : pathname + search };
 
     return (
         <>

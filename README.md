@@ -39,7 +39,7 @@ BookHub is deployed using managed cloud services in production.
 
 ### Guest mode
 
-You don't need an account to look around. Open the live site and start reading.
+You don't need an account to look around. Click **Continue as guest** on the login page, or open [/guest](https://book-hub-ashy-six.vercel.app/guest).
 
 | Guests can | Needs a login |
 | --- | --- |

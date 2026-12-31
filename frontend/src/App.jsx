@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 
 // Redux Actions & Services
 import { loginSuccess, logout } from "./store/slices/authSlice"; 
@@ -30,6 +30,7 @@ import Activity from "./pages/Activity";
 
 function App() {
     const dispatch = useDispatch();
+    const { isAuthenticated } = useSelector((state) => state.auth);
     const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
     useEffect(() => {
@@ -79,13 +80,14 @@ function App() {
 
                 <Route element={<MainLayout />}>
                     {/* --- GUESTS CAN OPEN THESE --- */}
-                    <Route index element={<Home />} />
+                    <Route path="/guest" element={isAuthenticated ? <Navigate to="/" replace /> : <Home />} />
                     <Route path="/search" element={<Search />} />
                     <Route path="/notes/:noteId" element={<NoteDetails />} />
                     <Route path="/playlists/:playlistId" element={<PlaylistDetails />} />
 
                     {/* --- LOGIN NEEDED --- */}
                     <Route element={<RequireLogin />}>
+                        <Route index element={<Home />} />
                         <Route path="/inbox" element={<Inbox />} />
                         <Route path="/notes" element={<MyNotes />} />
                         <Route path="/playlists" element={<MyPlaylists />} />
