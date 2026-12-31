@@ -98,7 +98,7 @@ function App() {
                 </Route>
 
                 {/* --- 404 CATCH-ALL --- */}
-                <Route path="" element={<NotFound />} />
+                <Route path="*" element={<NotFound />} />
                 
             </Routes>
         </BrowserRouter>
