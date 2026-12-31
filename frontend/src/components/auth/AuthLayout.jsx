@@ -1,13 +1,16 @@
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import Loading from "../ui/Loading.jsx";
 
 function AuthLayout({ authentication = true }) {
     const { isAuthenticated, authChecked, user } = useSelector((state) => state.auth);
 
+    const { state } = useLocation();
+    const from = state?.from || "/";
+
     if (!authChecked) return <Loading className="min-h-svh" />;
     if (authentication && !isAuthenticated) return <Navigate to="/login" replace />;
-    if (!authentication && isAuthenticated) return <Navigate to={user?.isVerified ? "/" : "/verify-email"} replace />;
+    if (!authentication && isAuthenticated) return <Navigate to={user?.isVerified ? from : "/verify-email"} state={{ from }} replace />;
 
     return (
         <div className="grid min-h-svh bg-gray-100 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
