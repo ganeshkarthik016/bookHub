@@ -16,6 +16,7 @@ const initialState = {
     listVersion: 0,
     verification: {},
     activeModal: null,
+    loginReason: "",
     toast: null,
 };
 
@@ -43,6 +44,11 @@ const uiSlice = createSlice({
         openModal: (state, action) => {
             state.activeModal = action.payload;
         },
+        // shown when a guest clicks something that needs an account
+        askToLogin: (state, action) => {
+            state.activeModal = "LOGIN";
+            state.loginReason = action.payload;
+        },
         closeModal: (state) => {
             state.activeModal = null;
         },
@@ -62,6 +68,7 @@ export const {
     refreshLists,
     setVerification,
     openModal,
+    askToLogin,
     closeModal,
     showToast,
     clearToast,
