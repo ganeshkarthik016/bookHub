@@ -2,7 +2,6 @@ import test from "node:test";
 import { request, assertStatus, json } from "../test-utils.js";
 
 const routes = [
-    ["GET", "/api/v1/comments/get-comments/000000000000000000000000"],
     ["GET", "/api/v1/comments/get-my-comments"],
 ];
 
@@ -12,6 +11,11 @@ for (const [method, path] of routes) {
         await assertStatus(result, 401);
     });
 }
+
+test("GET /comments/get-comments/:noteId should be open to guests", async () => {
+    const result = await request("/api/v1/comments/get-comments/000000000000000000000000");
+    await assertStatus(result, 404);
+});
 
 test("POST /comments/add-comment/:noteId should reject unauthenticated requests", async () => {
     const result = await request("/api/v1/comments/add-comment/000000000000000000000000", {
