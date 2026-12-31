@@ -37,6 +37,17 @@ BookHub is deployed using managed cloud services in production.
 | Cache / Queue | Render Redis  | Used for caching and BullMQ jobs                                     |
 | File Storage  | Cloudinary    | Notes, cover images, generated PDFs                                  |
 
+### Guest mode
+
+You don't need an account to look around. Open the live site and start reading.
+
+| Guests can | Needs a login |
+| --- | --- |
+| Browse and search public notes | Upload or write notes |
+| Open a public note and read its PDF | Download, like, comment and follow |
+| Read comments | Create or save to playlists |
+| Open public playlists | Profiles, inbox, settings and AI token |
+
 ### Deployment Architecture
 
 ```mermaid
@@ -63,6 +74,7 @@ flowchart LR
 - 👤 Profile, account details, profile picture, and account deletion management
 - 🔄 Automatic access-token refresh
 - 🛡️ Protected and public routes
+- 👀 Guest mode: anyone can browse, search and read public notes, playlists and comments without an account
 
 **Study Material**
 
