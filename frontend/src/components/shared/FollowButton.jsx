@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import { toggleFollow, isFollowing as checkFollowStatus } from "../../services/follow.service"; 
+import useRequireLogin from "../../hooks/useRequireLogin";
 import Button from "../ui/Button";
 
 export default function FollowButton({ userId, initialIsFollowing = false, className = "" }) {
     const { user: currentUser } = useSelector((state) => state.auth);
     
+    const requireLogin = useRequireLogin();
     const [isFollowing, setIsFollowing] = useState(initialIsFollowing);
     const [isLoading, setIsLoading] = useState(false);
     const [isChecking, setIsChecking] = useState(true);
@@ -32,6 +34,7 @@ export default function FollowButton({ userId, initialIsFollowing = false, class
     const handleToggle = async (e) => {
         e.preventDefault();
         e.stopPropagation();
+        if (!requireLogin("follow people")) return;
         
         setIsLoading(true);
         setIsFollowing(!isFollowing); 
