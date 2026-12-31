@@ -239,15 +239,14 @@ const getCurrentNote = asyncHandler(async (req, res) => {
         throw new apiError(404, "Note not found");
     }
 
-    if (
-        note.isPrivate &&
-        note.owner._id.toString() !== req.user._id.toString()
-    ) {
+    const isOwner = note.owner._id.toString() === req.user?._id.toString();
+
+    if (note.isPrivate && !isOwner) {
         throw new apiError(403, "Unauthorized");
     }
 
-    // Increment only if viewer isn't the owner
-    if (note.owner._id.toString() !== req.user._id.toString()) {
+    // Guests are not counted, so refreshing the page can't inflate views
+    if (req.user && !isOwner) {
         note.views += 1;
         await note.save({ validateBeforeSave: false });
     }
