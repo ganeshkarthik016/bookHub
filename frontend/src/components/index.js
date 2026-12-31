@@ -54,3 +54,4 @@ export { default as Footer } from "./layout/footer/Footer.jsx";
 
 //auth
 export {default as AuthLayout} from "./auth/AuthLayout.jsx";
+export { default as RequireLogin } from "./auth/RequireLogin.jsx";

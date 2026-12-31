@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useDispatch } from "react-redux";
 
 // Redux Actions & Services
 import { loginSuccess, logout } from "./store/slices/authSlice"; 
 import { getCurrentUser } from "./services/auth.service";
 
 // Layouts & Global Components
-import { MainLayout, AuthLayout, Loading } from "./components/index.js"; 
+import { MainLayout, AuthLayout, RequireLogin, Loading } from "./components/index.js"; 
 import GlobalModals from "./components/GlobalModals";
 
 // Pages
@@ -30,7 +30,6 @@ import Activity from "./pages/Activity";
 
 function App() {
     const dispatch = useDispatch();
-    const { isAuthenticated } = useSelector((state) => state.auth);
     const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
     useEffect(() => {
@@ -78,23 +77,25 @@ function App() {
                     />
                 </Route>
 
-                {/* --- PROTECTED ROUTES (Main App) --- */}
-                <Route element={isAuthenticated ? <MainLayout /> : <Navigate to="/login" />}>
+                <Route element={<MainLayout />}>
+                    {/* --- GUESTS CAN OPEN THESE --- */}
                     <Route index element={<Home />} />
                     <Route path="/search" element={<Search />} />
-                    <Route path="/inbox" element={<Inbox />} />
-                    <Route path="/notes" element={<MyNotes />} />
-                    <Route path="/playlists" element={<MyPlaylists />} />
-                    <Route path="/written-notes" element={<MyWrittenNotes />} />
-                    <Route path="/written-notes/:blogId" element={<WrittenNoteDetails />} />
-                    <Route path="/verify-email" element={<EmailVerification />} />
-                    <Route path="/settings" element={<AccountSettings />} />
-                    <Route path="/activity" element={<Activity />} />
-                    
-                    {/* Dynamic Routes */}
-                    <Route path="/profile/:userName" element={<Profile />} />
                     <Route path="/notes/:noteId" element={<NoteDetails />} />
                     <Route path="/playlists/:playlistId" element={<PlaylistDetails />} />
+
+                    {/* --- LOGIN NEEDED --- */}
+                    <Route element={<RequireLogin />}>
+                        <Route path="/inbox" element={<Inbox />} />
+                        <Route path="/notes" element={<MyNotes />} />
+                        <Route path="/playlists" element={<MyPlaylists />} />
+                        <Route path="/written-notes" element={<MyWrittenNotes />} />
+                        <Route path="/written-notes/:blogId" element={<WrittenNoteDetails />} />
+                        <Route path="/verify-email" element={<EmailVerification />} />
+                        <Route path="/settings" element={<AccountSettings />} />
+                        <Route path="/activity" element={<Activity />} />
+                        <Route path="/profile/:userName" element={<Profile />} />
+                    </Route>
                 </Route>
 
                 {/* --- 404 CATCH-ALL --- */}
