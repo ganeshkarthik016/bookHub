@@ -129,11 +129,8 @@ const getPlaylist = asyncHandler(async (req, res) => {
         throw new apiError(404, "Playlist not found");
     }
 
-    if (playlist.isPrivate && playlist.owner._id.toString() !== req.user._id.toString()) {
-        const isMember = await PlaylistMember.findOne({
-            playlist: playlistId,
-            user: req.user._id
-        });
+    if (playlist.isPrivate && playlist.owner._id.toString() !== req.user?._id.toString()) {
+        const isMember = req.user && await isAuthorizedViewer(playlistId, req.user._id);
 
         if (!isMember) {
             throw new apiError(403, "Unauthorized to view this playlist");
@@ -236,11 +233,8 @@ const getPlaylistItems = asyncHandler(async (req, res) => {
         throw new apiError(404, "Playlist not found");
     }
 
-    if (playlist.isPrivate && playlist.owner._id.toString() !== req.user._id.toString()) {
-        const isMember = await PlaylistMember.findOne({
-            playlist: playlistId,
-            user: req.user._id
-        });
+    if (playlist.isPrivate && playlist.owner._id.toString() !== req.user?._id.toString()) {
+        const isMember = req.user && await isAuthorizedViewer(playlistId, req.user._id);
 
         if (!isMember) {
             throw new apiError(403, "Unauthorized to view these notes");
@@ -251,7 +245,7 @@ const getPlaylistItems = asyncHandler(async (req, res) => {
         .populate({
             path: "note",
             select: "title description tags isPrivate coverImage owner likesCount views downloads",
-            match: canRead(req.user._id),
+            match: canRead(req.user?._id),
             populate: { path: "owner", select: "userName profilePic" },
         })
         .sort({ order: 1 });

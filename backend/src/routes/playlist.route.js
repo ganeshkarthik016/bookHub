@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { verifyJWT } from "../middlewares/auth.middleware.js";
+import { verifyJWT, optionalJWT } from "../middlewares/auth.middleware.js";
 import { validate } from "../middlewares/validate.middleware.js";
 import {
     createPlaylistSchema,
@@ -52,7 +52,7 @@ router.route("/edit-playlist-item-order/:playlistId").patch(
 );
 //get
 router.route("/get-playlist/:playlistId").get(
-    verifyJWT,
+    optionalJWT,
     getPlaylist
 );
 
@@ -67,7 +67,7 @@ router.route("/get-user-playlists/:userName").get(
 );
 
 router.route("/get-playlist-items/:playlistId").get(
-    verifyJWT,
+    optionalJWT,
     getPlaylistItems
 );
 
