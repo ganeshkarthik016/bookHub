@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { Loader2 } from "lucide-react";
 import { loginUser } from "../services/auth.service";
@@ -8,7 +8,7 @@ import { openModal } from "../store/slices/uiSlice";
 import { Input, Button } from "../components";
 
 export default function Login() {
-    const navigate = useNavigate();
+    const { state } = useLocation();
     const dispatch = useDispatch();
 
     const [formData, setFormData] = useState({
@@ -35,8 +35,8 @@ export default function Login() {
             const loginData = await loginUser(formData);
             
             if (loginData) {
+                // AuthLayout then opens the page they came from
                 dispatch(loginSuccess(loginData));
-                navigate(loginData.isVerified ? "/" : "/verify-email");
             }
         } catch (err) {
             setError(err.message || "Invalid credentials");
@@ -49,6 +49,7 @@ export default function Login() {
         <div className="flex w-full flex-col items-center">
             <div className="mb-6 w-full">
                 <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Log in</h1>
+                {state?.from && state.from !== "/" && <p className="mt-1 text-gray-600">You&apos;ll go back to the page you were on.</p>}
             </div>
 
             <form onSubmit={handleSubmit} className="w-full space-y-5">
@@ -99,7 +100,7 @@ export default function Login() {
 
             <p className="mt-6 text-sm text-gray-600">
                 Don't have an account?{" "}
-                <Link to="/signup" className="font-semibold text-blue-600 hover:underline">
+                <Link to="/signup" state={state} className="font-semibold text-blue-600 hover:underline">
                     Sign up
                 </Link>
             </p>

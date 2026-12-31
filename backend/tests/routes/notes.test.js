@@ -4,7 +4,6 @@ import { request, assertStatus, json } from "../test-utils.js";
 const protectedRoutes = [
     ["PATCH", "/api/v1/notes/update-note-details/000000000000000000000000"],
     ["PATCH", "/api/v1/notes/update-note/000000000000000000000000"],
-    ["GET", "/api/v1/notes/get-current-note/000000000000000000000000"],
     ["GET", "/api/v1/notes/get-my-notes"],
     ["GET", "/api/v1/notes/download-note/000000000000000000000000"],
     ["DELETE", "/api/v1/notes/delete-note/000000000000000000000000"],
@@ -23,6 +22,18 @@ for (const [method, path] of protectedRoutes) {
 test("POST /notes/upload-notes should reject unauthenticated requests", async () => {
     const result = await request("/api/v1/notes/upload-notes", {
         method: "POST",
+    });
+    await assertStatus(result, 401);
+});
+
+test("GET /notes/get-current-note/:noteId should be open to guests", async () => {
+    const result = await request("/api/v1/notes/get-current-note/000000000000000000000000");
+    await assertStatus(result, 404);
+});
+
+test("GET /notes/get-current-note/:noteId should reject a bad token", async () => {
+    const result = await request("/api/v1/notes/get-current-note/000000000000000000000000", {
+        headers: { authorization: "Bearer wrong" },
     });
     await assertStatus(result, 401);
 });

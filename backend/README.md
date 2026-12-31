@@ -167,6 +167,16 @@ Both scripts are run automatically in CI on every push and pull request — see 
 
 ## 🔗 Main API Routes
 
+### 👀 Guest Access
+
+Most routes use `verifyJWT` and need a login. These also work without one, and guests only get public content:
+
+- `/notes/search-notes`, `/notes/get-user-notes/:userName`
+- `/notes/get-current-note/:noteId`, `/comments/get-comments/:noteId`
+- `/playlists/get-playlist/:playlistId`, `/playlists/get-playlist-items/:playlistId`
+
+The last four use `optionalJWT`: no token means guest, a valid token sets `req.user`, and a bad token still returns `401`.
+
 ### 👤 Users & Authentication
 
 | Method   | Endpoint                     | Description                                |

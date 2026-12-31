@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { Users, FileText, Search as SearchIcon } from "lucide-react";
 import { searchNotes } from "../services/note.service";
 import { searchUsersCall } from "../services/auth.service";
@@ -8,6 +9,7 @@ import { AskClaudeButton, Button, EmptyState, Input, Loading, NoteCard, PageHead
 export default function Search() {
     const [searchParams, setSearchParams] = useSearchParams();
     const query = searchParams.get("q") || "";
+    const { isAuthenticated } = useSelector((state) => state.auth);
 
     const [activeTab, setActiveTab] = useState("notes");
     const [searchInput, setSearchInput] = useState(query);
@@ -33,7 +35,7 @@ export default function Search() {
                 // Fire both searches concurrently for speed
                 const [notesData, usersData] = await Promise.all([
                     searchNotes({ search: query, limit: 20 }),
-                    searchUsersCall(query)
+                    isAuthenticated ? searchUsersCall(query) : []
                 ]);
 
                 if (notesData?.notes) setNotes(notesData.notes);
@@ -46,7 +48,7 @@ export default function Search() {
         };
 
         fetchResults();
-    }, [query]);
+    }, [query, isAuthenticated]);
 
     const handleSearchSubmit = (e) => {
         e.preventDefault();
@@ -57,8 +59,8 @@ export default function Search() {
 
     const tabs = [
         { id: "notes", name: "Notes", icon: FileText, count: notes.length },
-        { id: "users", name: "People", icon: Users, count: users.length },
-    ];
+        isAuthenticated && { id: "users", name: "People", icon: Users, count: users.length },
+    ].filter(Boolean);
 
     return (
         <>
@@ -66,8 +68,8 @@ export default function Search() {
             <form role="search" onSubmit={handleSearchSubmit} className="flex items-end gap-3">
                 <Input
                     type="search"
-                    aria-label="Search notes and people"
-                    placeholder="Notes, tags or people"
+                    aria-label={isAuthenticated ? "Search notes and people" : "Search notes"}
+                    placeholder={isAuthenticated ? "Notes, tags or people" : "Notes or tags"}
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
                 />
@@ -92,7 +94,7 @@ export default function Search() {
             ) : error ? (
                 <p className="notice notice-error">{error}</p>
             ) : !query ? (
-                <EmptyState icon={SearchIcon} title="What are you studying?" description="Search a topic, a tag or a classmate's name." />
+                <EmptyState icon={SearchIcon} title="What are you studying?" description={isAuthenticated ? "Search a topic, a tag or a classmate's name." : "Search a topic or a tag."} />
             ) : (
                 <div className="mt-6">
                     {/* Notes Tab */}

@@ -2,10 +2,12 @@ import { useState, useEffect } from "react";
 import { Send, Loader2 } from "lucide-react";
 import { getNoteComments, addComment, deleteMyComment, editMyComment } from "../../services/comment.service"; 
 import { useSelector } from "react-redux";
+import useRequireLogin from "../../hooks/useRequireLogin";
 import CommentItem from "./CommentItem";
 
 export default function CommentSection({ noteId, currentUserId }) {
     const { user: currentUser } = useSelector((state) => state.auth);
+    const requireLogin = useRequireLogin();
     const [comments, setComments] = useState([]);
     const [newComment, setNewComment] = useState("");
     const [isLoading, setIsLoading] = useState(true);
@@ -89,28 +91,32 @@ export default function CommentSection({ noteId, currentUserId }) {
             <h2 className="mb-3 text-lg font-bold text-gray-900">Comments</h2>
 
             {/* Comment Input Box */}
-            <form onSubmit={handlePostComment} className="mb-4 flex items-start gap-3">
-                <div className="flex-1">
-                    <textarea
-                        value={newComment}
-                        onChange={(e) => setNewComment(e.target.value)}
-                        aria-label="Your comment"
-                        placeholder="Ask a question or say what helped"
-                        className="field resize-none"
-                        rows="2"
-                    />
-                    <div className="mt-2 flex justify-end">
-                        <button
-                            type="submit"
-                            disabled={isPosting || !newComment.trim()}
-                            className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
-                        >
-                            {isPosting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                            Post
-                        </button>
+            {currentUser ? (
+                <form onSubmit={handlePostComment} className="mb-4 flex items-start gap-3">
+                    <div className="flex-1">
+                        <textarea
+                            value={newComment}
+                            onChange={(e) => setNewComment(e.target.value)}
+                            aria-label="Your comment"
+                            placeholder="Ask a question or say what helped"
+                            className="field resize-none"
+                            rows="2"
+                        />
+                        <div className="mt-2 flex justify-end">
+                            <button
+                                type="submit"
+                                disabled={isPosting || !newComment.trim()}
+                                className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                            >
+                                {isPosting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                                Post
+                            </button>
+                        </div>
                     </div>
-                </div>
-            </form>
+                </form>
+            ) : (
+                <button type="button" onClick={() => requireLogin("comment")} className="link mb-4">Log in to comment</button>
+            )}
 
             {/* Comments List */}
             <div className="flex flex-col">

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { Flame, Clock, Eye } from "lucide-react";
 import { searchNotes } from "../services/note.service"; 
 import { Button, EmptyState, Loading, NoteCard, PageHeader, Tabs } from "../components";
@@ -12,6 +13,7 @@ const sorts = [
 
 export default function Home() {
     const [searchParams, setSearchParams] = useSearchParams();
+    const { isAuthenticated } = useSelector((state) => state.auth);
     const currentSort = searchParams.get("sort") || "newest";
 
     const [notes, setNotes] = useState([]);
@@ -62,6 +64,12 @@ export default function Home() {
 
     return (
         <>
+            {!isAuthenticated && (
+                <div className="banner mb-8 rounded-xl p-5 text-white sm:p-6">
+                    <p className="text-xl font-bold text-balance sm:text-2xl">Your class&apos;s notes, in one place.</p>
+                    <p className="mt-1 max-w-prose text-blue-100">Read any public note here. Sign up to upload your own, build playlists and ask your AI about them.</p>
+                </div>
+            )}
             <PageHeader title="Explore notes">
                 <Tabs label="Sort notes" tabs={sorts} active={currentSort} onChange={handleSortChange} />
             </PageHeader>

@@ -5,7 +5,8 @@ import { getWords, getPreview } from "../utils/searchText.js";
 
 const MAX_PAGES = 10;
 
-const canRead = (userId) => ({ $or: [{ isPrivate: false }, { owner: userId }] });
+const canRead = (userId) =>
+    userId ? { $or: [{ isPrivate: false }, { owner: userId }] } : { isPrivate: false };
 
 const searchNotes = async (userId, query, limit = 10) => {
     const words = getWords(query);

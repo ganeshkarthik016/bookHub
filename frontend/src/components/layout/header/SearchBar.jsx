@@ -1,8 +1,11 @@
 import { Search } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 
 export default function SearchBar() {
     const navigate = useNavigate();
+    const { isAuthenticated } = useSelector((state) => state.auth);
+    const label = isAuthenticated ? "Search notes and people" : "Search notes";
 
     const handleSearch = (e) => {
         e.preventDefault();
@@ -16,8 +19,8 @@ export default function SearchBar() {
             <input
                 type="search"
                 name="q"
-                aria-label="Search notes and people"
-                placeholder="Search notes and people"
+                aria-label={label}
+                placeholder={label}
                 className="w-full rounded-lg bg-white py-2 pr-3 pl-9 text-gray-900 shadow-sm placeholder:text-gray-500"
             />
         </form>

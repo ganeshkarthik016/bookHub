@@ -6,9 +6,7 @@ const routes = [
     ["POST", "/api/v1/playlists/add-to-playlist/000000000000000000000000", {}],
     ["PATCH", "/api/v1/playlists/edit-playlist/000000000000000000000000", { name: "Updated Playlist" }],
     ["PATCH", "/api/v1/playlists/edit-playlist-item-order/000000000000000000000000", { itemOrder: [] }],
-    ["GET", "/api/v1/playlists/get-playlist/000000000000000000000000"],
     ["GET", "/api/v1/playlists/get-my-playlists"],
-    ["GET", "/api/v1/playlists/get-playlist-items/000000000000000000000000"],
     ["DELETE", "/api/v1/playlists/delete-playlist/000000000000000000000000"],
     ["GET", "/api/v1/playlists/get-user-playlists/__unknown_user__"],
     ["GET", "/api/v1/playlists/get-user-playlists-with-note-status/000000000000000000000000"],
@@ -22,5 +20,12 @@ for (const [method, path, body] of routes) {
             ...(body ? json(body) : {}),
         });
         await assertStatus(result, 401);
+    });
+}
+
+for (const route of ["get-playlist", "get-playlist-items"]) {
+    test(`GET /playlists/${route}/:playlistId should be open to guests`, async () => {
+        const result = await request(`/api/v1/playlists/${route}/000000000000000000000000`);
+        await assertStatus(result, 404);
     });
 }

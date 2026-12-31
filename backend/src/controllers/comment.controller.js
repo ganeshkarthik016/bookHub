@@ -62,10 +62,12 @@ const getNoteComments = asyncHandler(async (req, res) => {
 
     if (
         note.isPrivate &&
-        note.owner._id.toString() !== req.user._id.toString()
+        note.owner._id.toString() !== req.user?._id.toString()
     ) {
         throw new apiError(403, "You are not authorized");
     }
+
+    const viewerId = req.user ? new mongoose.Types.ObjectId(req.user._id) : null;
 
     const comments = await Comment.aggregate([
         {
@@ -89,7 +91,7 @@ const getNoteComments = asyncHandler(async (req, res) => {
                                     {
                                         $eq: [
                                             "$follower",
-                                            new mongoose.Types.ObjectId(req.user._id),
+                                            viewerId,
                                         ],
                                     },
                                     {
@@ -121,7 +123,7 @@ const getNoteComments = asyncHandler(async (req, res) => {
                 isOwner: {
                     $eq: [
                         "$user",
-                        new mongoose.Types.ObjectId(req.user._id),
+                        viewerId,
                     ],
                 },
 
@@ -148,7 +150,7 @@ const getNoteComments = asyncHandler(async (req, res) => {
                                 case: {
                                     $eq: [
                                         "$user",
-                                        new mongoose.Types.ObjectId(req.user._id),
+                                        viewerId,
                                     ],
                                 },
                                 then: 3,

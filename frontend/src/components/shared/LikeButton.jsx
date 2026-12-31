@@ -2,11 +2,13 @@ import { useState, useEffect } from "react";
 import { Heart } from "lucide-react";
 import { useSelector } from "react-redux";
 import { toggleLike, isLiked as checkLikeStatus } from "../../services/like.service";
+import useRequireLogin from "../../hooks/useRequireLogin";
 import { plural } from "../../utils/format";
 
 export default function LikeButton({ noteId, initialLikesCount = 0 }) {
     const { user: currentUser } = useSelector((state) => state.auth);
     
+    const requireLogin = useRequireLogin();
     const [likesCount, setLikesCount] = useState(initialLikesCount);
     const [isLiked, setIsLiked] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
@@ -39,6 +41,7 @@ export default function LikeButton({ noteId, initialLikesCount = 0 }) {
     const onLikeClick = async (e) => {
         e.preventDefault();
         e.stopPropagation();
+        if (!requireLogin("like this note")) return;
 
         setIsLoading(true);
         setIsLiked(!isLiked);

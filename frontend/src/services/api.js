@@ -38,13 +38,19 @@ api.interceptors.response.use(
 
         originalRequest._retry = true;
 
+        // the session is over, so load public pages again without the old cookies
+        const loadAsGuest = (refreshError) =>
+            originalRequest.allowGuest
+                ? api({ ...originalRequest, withCredentials: false })
+                : Promise.reject(refreshError);
+
         if (isRefreshing) {
             return new Promise((resolve, reject) => {
                 waitingRequests.push({
                     resolve,
                     reject,
                 });
-            }).then(() => api(originalRequest));
+            }).then(() => api(originalRequest), loadAsGuest);
         }
 
         isRefreshing = true;
@@ -58,7 +64,7 @@ api.interceptors.response.use(
         } catch (refreshError) {
             processQueue(refreshError);
 
-            return Promise.reject(refreshError);
+            return loadAsGuest(refreshError);
         } finally {
             isRefreshing = false;
         }

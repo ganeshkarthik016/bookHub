@@ -26,6 +26,7 @@ export { default as ManageMembersModal } from "./modals/ManageMembersModal.jsx";
 export { default as ChangePasswordModal } from "./modals/ChangePasswordModal.jsx";
 export { default as EditProfileModal } from "./modals/EditProfileModal.jsx";
 export { default as DeleteAccountModal } from "./modals/DeleteAccountModal.jsx";
+export { default as LoginModal } from "./modals/LoginModal.jsx";
 export { default as AiTokenModal } from "./modals/AiTokenModal.jsx";
 export {default as ResetPasswordModal} from "./modals/ResetPasswordModal.jsx";
 
@@ -53,3 +54,4 @@ export { default as Footer } from "./layout/footer/Footer.jsx";
 
 //auth
 export {default as AuthLayout} from "./auth/AuthLayout.jsx";
+export { default as RequireLogin } from "./auth/RequireLogin.jsx";

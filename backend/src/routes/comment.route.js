@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { verifyJWT } from "../middlewares/auth.middleware.js";
+import { verifyJWT, optionalJWT } from "../middlewares/auth.middleware.js";
 import { validate } from "../middlewares/validate.middleware.js";
 import { commentSchema } from "../validators/index.js";
 import { interactionLimiter } from "../middlewares/rateLimit.middleware.js";
@@ -21,7 +21,7 @@ router.route("/add-comment/:noteId").post(
 );
 
 router.route("/get-comments/:noteId").get(
-    verifyJWT,
+    optionalJWT,
     getNoteComments
 );
 

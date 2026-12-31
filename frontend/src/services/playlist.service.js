@@ -34,14 +34,14 @@ export const getMyPlaylists = async () => {
 
 export const getPlaylist = async (playlistId) => {
     try {
-        const response = await api.get(`/playlists/get-playlist/${playlistId}`);
+        const response = await api.get(`/playlists/get-playlist/${playlistId}`, { allowGuest: true });
         return response.data.data;
     } catch (error) { handleError(error); }
 };
 
 export const getPlaylistItems = async (playlistId) => {
     try {
-        const response = await api.get(`/playlists/get-playlist-items/${playlistId}`);
+        const response = await api.get(`/playlists/get-playlist-items/${playlistId}`, { allowGuest: true });
         return response.data.data;
     } catch (error) { handleError(error); }
 };

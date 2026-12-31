@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { Loader2, UploadCloud } from "lucide-react";
 import { registerUser, loginUser } from "../services/auth.service";
@@ -9,7 +9,7 @@ import { setVerification } from "../store/slices/uiSlice";
 import { Input, Button } from "../components";
 
 export default function Signup() {
-    const navigate = useNavigate();
+    const { state } = useLocation();
     const dispatch = useDispatch();
 
     const [formData, setFormData] = useState({
@@ -69,8 +69,8 @@ export default function Signup() {
                     // the account exists, so continue and let them ask for the code again
                     dispatch(setVerification({ error: err.message }));
                 }
+                // AuthLayout then opens the verify email page
                 dispatch(loginSuccess(loginData));
-                navigate("/verify-email");
             }
 
         } catch (err) {
@@ -166,7 +166,7 @@ export default function Signup() {
 
             <p className="mt-6 text-sm text-gray-600">
                 Already have an account?{" "}
-                <Link to="/login" className="font-semibold text-blue-600 hover:underline">
+                <Link to="/login" state={state} className="font-semibold text-blue-600 hover:underline">
                     Log in
                 </Link>
             </p>

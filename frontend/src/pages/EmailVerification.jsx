@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Loader2, Mail } from "lucide-react";
 import { sendEmailVerificationOtp, verifyEmailOtp } from "../services/user.service";
@@ -11,6 +11,7 @@ export default function EmailVerification() {
     const { user } = useSelector((state) => state.auth);
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const nextPage = useLocation().state?.from || "/";
     const { verification } = useSelector((state) => state.ui);
 
     const [codeSent, setCodeSent] = useState(Boolean(verification.codeSent));
@@ -22,8 +23,8 @@ export default function EmailVerification() {
     const [secondsLeft, setSecondsLeft] = useCountdown();
 
     useEffect(() => {
-        if (user?.isVerified) navigate("/", { replace: true });
-    }, [user, navigate]);
+        if (user?.isVerified) navigate(nextPage, { replace: true });
+    }, [user, navigate, nextPage]);
 
     const sendCode = async () => {
         setSending(true);
@@ -94,7 +95,7 @@ export default function EmailVerification() {
 
                 <p className="mt-6 text-sm text-gray-600">
                     Wrong address? <Link to="/settings" className="link">Change it in settings</Link>, or{" "}
-                    <Link to="/" className="link">skip for now</Link>.
+                    <Link to={nextPage} className="link">skip for now</Link>.
                 </p>
             </div>
         </div>

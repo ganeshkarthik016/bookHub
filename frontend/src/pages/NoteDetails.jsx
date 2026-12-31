@@ -6,12 +6,14 @@ import { getCurrentNote, downloadNote, updateNoteDetails, updateNoteFiles, delet
 import { openModal } from "../store/slices/uiSlice";
 import { setCurrentNote } from "../store/slices/noteSlice"; 
 import { AskClaudeButton, Avatar, Button, CommentSection, EmptyState, FollowButton, Input, LikeButton, Loading, PeopleModal, SaveToPlaylistModal } from "../components";
+import useRequireLogin from "../hooks/useRequireLogin";
 import { formatDate, plural } from "../utils/format";
 
 export default function NoteDetails() {
     const { noteId } = useParams();
     const dispatch = useDispatch();
     const { user: currentUser } = useSelector((state) => state.auth);
+    const requireLogin = useRequireLogin();
     
     const [note, setNote] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -46,6 +48,7 @@ export default function NoteDetails() {
     }, [noteId, dispatch]);
 
     const handleDownload = async () => {
+        if (!requireLogin("download this note")) return;
         setIsDownloading(true);
         try {
             const data = await downloadNote(noteId);
@@ -141,8 +144,8 @@ export default function NoteDetails() {
                         {isDownloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Download PDF
                     </Button>
                     <LikeButton noteId={note._id} initialIsLiked={note.isLiked} initialLikesCount={note.likesCount} />
-                    <button type="button" onClick={() => setShowLikes(true)} aria-label="People who liked this" className="icon-button"><Users className="h-5 w-5" /></button>
-                    <button type="button" onClick={() => dispatch(openModal("SAVE_TO_PLAYLIST"))} aria-label="Save to playlist" className="icon-button"><BookmarkPlus className="h-5 w-5" /></button>
+                    <button type="button" onClick={() => requireLogin("see who liked this") && setShowLikes(true)} aria-label="People who liked this" className="icon-button"><Users className="h-5 w-5" /></button>
+                    <button type="button" onClick={() => requireLogin("save this note") && dispatch(openModal("SAVE_TO_PLAYLIST"))} aria-label="Save to playlist" className="icon-button"><BookmarkPlus className="h-5 w-5" /></button>
                     {isOwner && (
                         <>
                             <button type="button" onClick={() => setIsEditing((value) => !value)} aria-label="Edit note" aria-expanded={isEditing} className="icon-button"><Edit className="h-5 w-5" /></button>
