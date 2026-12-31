@@ -23,7 +23,7 @@ export default function Logo() {
                     <Menu className="h-5 w-5" />
                 </button>
             )}
-            <Link to="/" className="rounded px-1 text-xl font-bold tracking-tight text-blue-700">
+            <Link to={isAuthenticated ? "/" : "/guest"} className="rounded px-1 text-xl font-bold tracking-tight text-blue-700">
                 BookHub
             </Link>
         </div>
