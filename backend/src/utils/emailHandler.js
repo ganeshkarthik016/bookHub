@@ -1,28 +1,21 @@
 import nodemailer from "nodemailer";
 
 const TIMEOUT = 15000;
-const sender = () => process.env.EMAIL_FROM || process.env.EMAIL_USERNAME || "bookhub.v1@gmail.com";
 
-// Render's free plan blocks SMTP, so production sends over HTTPS with Brevo
-const sendWithBrevo = async (options) => {
-    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+// Render's free plan blocks SMTP, so there the frontend's Vercel function sends the email
+const sendWithRelay = async ({ email, subject, message }) => {
+    const response = await fetch(process.env.EMAIL_RELAY_URL, {
         method: "POST",
         headers: {
-            "api-key": process.env.BREVO_API_KEY,
+            authorization: `Bearer ${process.env.EMAIL_RELAY_SECRET}`,
             "content-type": "application/json",
-            accept: "application/json",
         },
-        body: JSON.stringify({
-            sender: { name: "BookHub", email: sender() },
-            to: [{ email: options.email }],
-            subject: options.subject,
-            textContent: options.message,
-        }),
+        body: JSON.stringify({ email, subject, message }),
         signal: AbortSignal.timeout(TIMEOUT),
     });
 
     if (!response.ok) {
-        throw new Error(`Brevo responded with ${response.status}: ${await response.text()}`);
+        throw new Error(`Email relay responded with ${response.status}: ${await response.text()}`);
     }
 };
 
@@ -39,7 +32,7 @@ const sendWithGmail = async (options) => {
     });
 
     await transporter.sendMail({
-        from: `BookHub <${sender()}>`,
+        from: `BookHub <${process.env.EMAIL_USERNAME}>`,
         to: options.email,
         subject: options.subject,
         text: options.message,
@@ -47,6 +40,6 @@ const sendWithGmail = async (options) => {
 };
 
 const sendEmail = (options) =>
-    process.env.BREVO_API_KEY ? sendWithBrevo(options) : sendWithGmail(options);
+    process.env.EMAIL_RELAY_URL ? sendWithRelay(options) : sendWithGmail(options);
 
 export { sendEmail };

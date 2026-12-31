@@ -108,7 +108,10 @@ cp .env.example .env
 
 Populate your `.env` with the necessary keys — MongoDB URI, Redis host/port, JWT secrets, Nodemailer credentials, Cloudinary credentials, etc. See `.env.example` for the full list of required variables.
 
-OTP emails use Gmail SMTP by default. Hosts that block SMTP, such as Render's free plan, need `BREVO_API_KEY` and `EMAIL_FROM` instead, which send the same emails over HTTPS.
+OTP emails go straight to Gmail with Nodemailer by default. Render's free plan blocks SMTP, so there the backend asks a small Vercel function (`frontend/api/send-email.js`) to send them:
+
+- **Render:** `EMAIL_RELAY_URL` (`https://<your-frontend>/api/send-email`) and `EMAIL_RELAY_SECRET`
+- **Vercel:** `EMAIL_USERNAME`, `EMAIL_PASSWORD` (Gmail app password) and the same `EMAIL_RELAY_SECRET`
 
 ### 3. Running the Server
 
